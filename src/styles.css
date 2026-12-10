@@ -27,3 +27,6 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 .circle-check{width:15px;height:15px;min-width:15px;min-height:15px;border:1px solid var(--muted);border-radius:4px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0}
 .circle-check svg{width:11px;height:11px;stroke-width:1.6}
 .detail-overlay input[id^="sub-"]:focus,.detail-overlay input[id^="sub-"]:focus-visible,.detail-overlay input[id^="sub-"]:active{outline:none!important;box-shadow:none!important;border:0!important;background:transparent}
+
+/* Align checkbox centers with the first text line, not the metadata block. */
+.task-row>.circle-check{align-self:flex-start;margin-top:3px}.task-row .task-title{line-height:21px;min-height:21px}.task-row .task-body{margin:0;align-self:flex-start}.detail-overlay input[id^="sub-"]{box-sizing:border-box;line-height:20px!important;padding:5px 0!important;margin:0!important;align-self:center;vertical-align:middle}.detail-overlay input[id^="sub-"]::placeholder{line-height:20px}.detail-overlay .circle-check{align-self:center}
