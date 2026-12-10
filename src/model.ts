@@ -1,5 +1,6 @@
 export type Priority='MIT'|'Urgent'|'High'|'Buffer'|'';
-export type Task={id:string;title:string;date:string;start:string;end:string;priority:Priority;listId:string;folderId:string;completed:boolean;notes:string;createdAt:number};
+export type Subtask={id:string;title:string;completed:boolean};
+export type Task={subtasks?:Subtask[];id:string;title:string;date:string;start:string;end:string;priority:Priority;listId:string;folderId:string;completed:boolean;notes:string;createdAt:number};
 export type Habit={id:string;title:string;target:number;unit:string;logs:Record<string,number>;createdAt:number};
 export type Folder={id:string;name:string;expanded:boolean};
 export type TaskList={id:string;name:string;folderId:string};
