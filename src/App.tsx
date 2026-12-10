@@ -25,7 +25,8 @@ function PlannerCalendar({tasks,onEdit,onMove,onCreate}:{tasks:Task[];onEdit:(t:
 }
 export default function App(){
  const [store,setStore]=useState<Store>(load);
- const [page,setPage]=useState<Page>('today');
+ const [page,setPage]=useState<Page>(()=>{try{const p=localStorage.getItem('itgirl-last-page')||'today';return ['today','planner','calendar','goals','notes','character','settings','inbox','overdue'].includes(p)||store.folders.some(f=>p==='folder:'+f.id)||store.lists.some(l=>p==='list:'+l.id)?p:'today'}catch{return 'today'}});
+ useEffect(()=>{try{localStorage.setItem('itgirl-last-page',page)}catch{}},[page]);
  const [tab,setTab]=useState<'tasks'|'habits'>('tasks');
  const [weekBase,setWeekBase]=useState<Date>(()=>monday(new Date()));
  const [selected,setSelected]=useState<string>(()=>localDate());
