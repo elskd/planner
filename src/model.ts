@@ -1,6 +1,6 @@
 export type Priority='MIT'|'Urgent'|'High'|'Buffer'|'';
 export type Subtask={id:string;title:string;completed:boolean};
-export type Task={tags?:string[];repeat?:'daily'|'weekly'|'monthly';seriesId?:string;traitIds?:string[];xp?:number;subtasks?:Subtask[];id:string;title:string;date:string;start:string;end:string;priority:Priority;listId:string;folderId:string;completed:boolean;notes:string;createdAt:number};
+export type Task={reminder?:string;reminderSent?:string;tags?:string[];repeat?:'daily'|'weekly'|'monthly';seriesId?:string;traitIds?:string[];xp?:number;subtasks?:Subtask[];id:string;title:string;date:string;start:string;end:string;priority:Priority;listId:string;folderId:string;completed:boolean;notes:string;createdAt:number};
 export type Habit={traitIds?:string[];xp?:number;kind?:'check'|'count'|'quantity';category?:string;frequency?:'daily'|'days'|'week'|'month';days?:number[];frequencyTarget?:number;id:string;title:string;target:number;unit:string;logs:Record<string,number>;createdAt:number};
 export type Folder={id:string;name:string;expanded:boolean};
 export type TaskList={xp?:number;id:string;name:string;folderId:string};
