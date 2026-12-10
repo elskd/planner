@@ -9,7 +9,7 @@ export type Goal={traitIds?:string[];parentId?:string;habitIds?:string[];group?:
 export type Note={id:string;title:string;body:string;folderId:string;pinned:boolean;updatedAt:number};
 export type NoteFolder={id:string;name:string;parentId:string};
 export type Character={name:string;photo:string;taskXP:number;habitXP:number;goalXP:number;levelXP:number;traits:{id:string;name:string;color:string;source:'task'|'habit'|'goal'}[]};
-export type Store={character?:Character;notes?:Note[];noteFolders?:NoteFolder[];goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
+export type Store={homePage?:string;mobileTabs?:string[];character?:Character;notes?:Note[];noteFolders?:NoteFolder[];goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
 export const INITIAL:Store={tasks:[],habits:[],folders:[],lists:[],theme:'light',accent:'#F4CEDD',size:'normal',density:'normal'};
 export function load():Store{try{const raw=localStorage.getItem('itgirl-foundation-v1');if(raw){const o=JSON.parse(raw) as Partial<Store>;return {...INITIAL,...o,tasks:Array.isArray(o.tasks)?o.tasks:[],habits:Array.isArray(o.habits)?o.habits:[],folders:Array.isArray(o.folders)?o.folders:[],lists:Array.isArray(o.lists)?o.lists:[]}}}catch{}return INITIAL}
 export function localDate(d=new Date()):string{return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
