@@ -25,8 +25,8 @@ function PlannerCalendar({tasks,onEdit,onMove,onCreate}:{tasks:Task[];onEdit:(t:
 }
 export default function App(){
  const [store,setStore]=useState<Store>(load);
- const [page,setPage]=useState<Page>(()=>{try{const p=localStorage.getItem('itgirl-last-page')||'today';return ['today','planner','calendar','goals','notes','character','settings','inbox','overdue'].includes(p)||store.folders.some(f=>p==='folder:'+f.id)||store.lists.some(l=>p==='list:'+l.id)?p:'today'}catch{return 'today'}});
- useEffect(()=>{try{localStorage.setItem('itgirl-last-page',page)}catch{}},[page]);
+ const [page,setPage]=useState<Page>(()=>{try{const p=decodeURIComponent(window.location.hash.slice(1))||localStorage.getItem('itgirl-last-page')||'today';return ['today','planner','calendar','goals','notes','character','settings','inbox','overdue'].includes(p)||store.folders.some(f=>p==='folder:'+f.id)||store.lists.some(l=>p==='list:'+l.id)?p:'today'}catch{return 'today'}});
+ useEffect(()=>{window.history.replaceState(null,'','#'+encodeURIComponent(page));try{localStorage.setItem('itgirl-last-page',page)}catch{}},[page]);
  const [tab,setTab]=useState<'tasks'|'habits'>('tasks');
  const [weekBase,setWeekBase]=useState<Date>(()=>monday(new Date()));
  const [selected,setSelected]=useState<string>(()=>localDate());
@@ -52,7 +52,7 @@ export default function App(){
  useEffect(()=>{localStorage.setItem('itgirl-foundation-v1',JSON.stringify(store))},[store]);
  useEffect(()=>{const dark=store.theme==='dark'||(store.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--accent',store.accent);document.documentElement.dataset.density=store.density;document.documentElement.dataset.textsize=store.size},[store.theme,store.accent,store.size,store.density]);
  const patch=(p:Partial<Store>)=>setStore(s=>({...s,...p}));
- const navigate=(p:Page)=>{setPage(p);setDrawer(false);setSearch('');setModal(null);setExpanded(false)};
+ const navigate=(p:Page)=>{window.history.replaceState(null,'','#'+encodeURIComponent(p));try{localStorage.setItem('itgirl-last-page',p)}catch{}setPage(p);setDrawer(false);setSearch('');setModal(null);setExpanded(false)};
  const taskListName=(t:Task)=>store.lists.find(l=>l.id===t.listId)?.name||store.folders.find(f=>f.id===t.folderId)?.name||(t.listId||t.folderId?'':'Входящие');
  const bySort=(a:Task,b:Task)=>{if(sort==='priority'){const ix=(x:Task)=>x.priority==='MIT'?-1:PRIORITIES.indexOf(x.priority);return ix(a)-ix(b)||a.createdAt-b.createdAt}if(sort==='time')return (a.start||'99:99').localeCompare(b.start||'99:99');return a.createdAt-b.createdAt};
  const visibleTasks=store.tasks.filter(t=>{if(page==='today')return t.date===today;if(page==='planner')return t.date===selected;if(page==='inbox')return !t.listId&&!t.folderId;if(page==='overdue')return !!t.date&&t.date<today&&!t.completed;if(page.startsWith('folder:'))return t.folderId===page.slice(7)||store.lists.some(l=>l.folderId===page.slice(7)&&l.id===t.listId);if(page.startsWith('list:'))return t.listId===page.slice(5);return false}).filter(t=>t.title.toLowerCase().includes(search.toLowerCase())).sort(bySort);
