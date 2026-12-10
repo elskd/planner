@@ -30,3 +30,6 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 
 /* Align checkbox centers with the first text line, not the metadata block. */
 .task-row>.circle-check{align-self:flex-start;margin-top:3px}.task-row .task-title{line-height:21px;min-height:21px}.task-row .task-body{margin:0;align-self:flex-start}.detail-overlay input[id^="sub-"]{box-sizing:border-box;line-height:20px!important;padding:5px 0!important;margin:0!important;align-self:center;vertical-align:middle}.detail-overlay input[id^="sub-"]::placeholder{line-height:20px}.detail-overlay .circle-check{align-self:center}
+
+/* Safari: center editable checklist text optically with checkbox. */
+.detail-overlay .dialog input[id^="sub-"]{height:30px!important;min-height:30px!important;line-height:30px!important;padding:0!important;margin:0!important;transform:translateY(-2px);font-size:14px;appearance:none;-webkit-appearance:none}.detail-overlay .dialog input[id^="sub-"]::placeholder{line-height:normal}.detail-overlay .dialog div:has(>input[id^="sub-"]){align-items:center!important}.detail-overlay .dialog div:has(>input[id^="sub-"])>.circle-check{margin:0!important;align-self:center!important}
