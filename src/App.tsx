@@ -28,6 +28,7 @@ export default function App(){
  const [parentDraft,setParentDraft]=useState('');
  const [settingsDetail,setSettingsDetail]=useState<string|null>(null);
  const [search,setSearch]=useState('');
+ const [searchOpen,setSearchOpen]=useState(false);
  const [showDone,setShowDone]=useState(true);
  const [sort,setSort]=useState<'priority'|'time'|'manual'>('priority');
  const today=localDate();
@@ -66,9 +67,10 @@ export default function App(){
  </aside>
  {drawer&&<button className="drawer-backdrop" onClick={()=>setDrawer(false)} aria-label="Закрыть боковое меню"/>}
  <div className={'workspace '+(collapsed?'wide':'')}>
-  <header className="topline"><button className="menu-toggle" onClick={()=>setDrawer(true)} aria-label="Открыть меню"><Menu size={21}/></button><span>IT GIRL PLANNER</span><div className="top-right"><button title="Новая задача" onClick={()=>editTask()}><Plus size={19}/></button></div></header>
+  <header className="topline"><button className="menu-toggle" onClick={()=>setDrawer(true)} aria-label="Открыть меню"><Menu size={21}/></button><span>IT GIRL PLANNER</span><div className="top-right"><button title="Поиск задач" aria-label="Поиск задач" onClick={()=>setSearchOpen(v=>!v)}><Search size={18}/></button><button title="Новая задача" onClick={()=>editTask()}><Plus size={19}/></button></div></header>
   <main>
    <div className="page-heading"><h1>{title}</h1>{page==='today'&&<p>{pretty(asDate(today),{weekday:'long',day:'numeric',month:'long'})}</p>}{page==='planner'&&<p>Задачи и привычки по дням недели</p>}</div>
+   {searchOpen&&<div className="search-area"><Search size={18}/><input autoFocus aria-label="Поиск по названию задач" placeholder="Поиск задач…" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Закрыть поиск" onClick={()=>{setSearchOpen(false);setSearch('')}}><X size={17}/></button></div>}
    {page==='today'&&<div className="today-layout"><div className="today-progress"><span>Выполнено {completedCount} из {taskCount} задач</span><b>{taskCount?Math.round(completedCount/taskCount*100):0}%</b></div><div className="progress-track"><div style={{width:(taskCount?completedCount/taskCount*100:0)+'%'}}/></div>{renderTasks()}<section className="today-habits"><div className="section-heading"><h2>Привычки</h2><small>{store.habits.filter(h=>(h.logs[today]||0)>=h.target).length} / {store.habits.length}</small></div>{renderHabits(today)}</section></div>}
    {page==='planner'&&<div className="content-narrow"><div className="tabs"><button className={tab==='tasks'?'active':''} onClick={()=>setTab('tasks')}>Задачи</button><button className={tab==='habits'?'active':''} onClick={()=>setTab('habits')}>Привычки</button></div>{renderWeek()}<div className="day-title"><h2>{pretty(asDate(selected),{day:'numeric',month:'long'})}</h2>{tab==='tasks'&&<div className="filters"><button title="Сортировка" onClick={()=>setSort(s=>s==='priority'?'time':s==='time'?'manual':'priority')}><SlidersHorizontal size={17}/> {sort==='priority'?'Приоритет':sort==='time'?'Время':'Вручную'}</button><button title="Показывать выполненные" onClick={()=>setShowDone(x=>!x)}>{showDone?'Все':'Активные'}</button></div>}</div>{tab==='tasks'?renderTasks():renderHabits(selected)}</div>}
    {(page==='inbox'||page==='overdue'||page.startsWith('list:')||page.startsWith('folder:'))&&<div className="content-narrow">{page.startsWith('folder:')&&<div className="folder-content">{store.lists.filter(l=>l.folderId===page.slice(7)).map(l=><button className="folder-chip" key={l.id} onClick={()=>navigate('list:'+l.id)}><List size={17}/>{l.name}<ChevronRight size={16}/></button>)}<button className="folder-chip" onClick={()=>openGroup('list',page.slice(7))}><Plus size={16}/>Новый список</button></div>}{renderTasks()}</div>}
