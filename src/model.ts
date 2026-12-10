@@ -5,7 +5,8 @@ export type Habit={kind?:'check'|'count'|'quantity';category?:string;frequency?:
 export type Folder={id:string;name:string;expanded:boolean};
 export type TaskList={id:string;name:string;folderId:string};
 export type Mode='light'|'dark'|'system';
-export type Store={tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
+export type Goal={id:string;title:string;description:string;deadline:string;results:{id:string;title:string;target:number;value:number}[];taskIds:string[]};
+export type Store={goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
 export const INITIAL:Store={tasks:[],habits:[],folders:[],lists:[],theme:'light',accent:'#F4CEDD',size:'normal',density:'normal'};
 export function load():Store{try{const raw=localStorage.getItem('itgirl-foundation-v1');if(raw){const o=JSON.parse(raw) as Partial<Store>;return {...INITIAL,...o,tasks:Array.isArray(o.tasks)?o.tasks:[],habits:Array.isArray(o.habits)?o.habits:[],folders:Array.isArray(o.folders)?o.folders:[],lists:Array.isArray(o.lists)?o.lists:[]}}}catch{}return INITIAL}
 export function localDate(d=new Date()):string{return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
