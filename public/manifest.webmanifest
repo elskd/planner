@@ -1,0 +1,11 @@
+{
+  "name": "It Girl Planner",
+  "short_name": "It Girl",
+  "description": "Личный планер для целей и ежедневных дел",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#F4CEDD",
+  "icons": []
+}
