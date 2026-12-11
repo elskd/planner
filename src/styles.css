@@ -142,3 +142,16 @@ body .dp-floating:has(.dp-confirm) .dp-grid>button{aspect-ratio:auto;height:clam
 body .dp-floating:has(.dp-confirm) label{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:3px 6px}
 body .dp-floating:has(.dp-confirm) label input{flex:1;min-width:0}
 body .dp-floating:has(.dp-confirm) .dp-confirm{flex-shrink:0}
+
+body .dp-floating.dp-endpoint{overflow-y:auto!important;box-sizing:border-box;padding:10px!important}
+body .dp-floating.dp-endpoint .dp-options{display:flex!important;flex-direction:column!important;gap:6px!important}
+body .dp-floating.dp-endpoint .dp-month{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important}
+body .dp-floating.dp-endpoint .dp-month b{flex:1!important;white-space:nowrap!important;font-size:13px!important}
+body .dp-floating.dp-endpoint .dp-month button{width:24px!important;flex:0 0 24px!important;height:26px!important;padding:0!important}
+body .dp-floating.dp-endpoint .dp-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;flex:none!important}
+body .dp-floating.dp-endpoint .dp-grid button{height:28px!important;min-height:0!important;width:28px!important;max-width:100%;margin:auto!important;border-radius:50%!important;padding:0!important}
+body .dp-floating.dp-endpoint .dp-endpoint-time{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:5px 4px!important}
+body .dp-floating.dp-endpoint .dp-endpoint-time input{width:110px!important;flex:none!important;min-height:32px!important;padding:4px 8px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:var(--card)!important;color:var(--text)!important}
+body .dp-floating.dp-endpoint .dp-confirm{background:var(--accent)!important;color:var(--on-accent)!important;border-radius:8px!important;min-height:32px!important;justify-content:center!important}
+body .dp-duration .dp-duration-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:6px 5px!important}
+body .dp-duration .dp-duration-value{display:flex!important;align-items:center!important;justify-content:space-between!important;white-space:nowrap!important;gap:6px!important;min-height:34px!important;padding:6px 8px!important;font-size:12px!important}
