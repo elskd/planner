@@ -66,3 +66,6 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 }
 
 @media(max-width:760px){.topline .topline-brand{display:none!important}.topline .top-right{margin-left:auto}}
+
+/* Calendar keeps its own scroll region and reserves space for the task editor. */
+@media(min-width:761px){.workspace.calendar-workspace{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}.calendar-workspace>.topline{flex:0 0 72px;background:var(--bg)}.calendar-workspace>.single-workspace{flex:1;min-height:0;min-width:0;overflow:auto}.calendar-workspace>.single-workspace main{min-width:0;max-width:none}.calendar-workspace.calendar-detail-open>.single-workspace{margin-right:max(320px,calc((100vw - 240px)*.36))}.calendar-workspace.wide.calendar-detail-open>.single-workspace{margin-right:max(320px,calc((100vw - 72px)*.36))}.detail-overlay.calendar-task-detail{top:72px;bottom:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}.calendar-workspace>.single-workspace main>div{min-width:0}}
