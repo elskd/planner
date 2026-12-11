@@ -51,3 +51,16 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 .task-property-stack{margin:8px 0 16px;border-top:1px solid var(--border);font-size:13px}.task-property-stack details{border-bottom:1px solid var(--border);position:relative}.task-property-stack summary{display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer;list-style:none;color:var(--muted)}.task-property-stack summary::-webkit-details-marker{display:none}.task-property-stack summary span{flex:1}.task-property-stack summary small{font-size:12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-property-menu,.task-property-content{padding:4px 0 8px 23px}.task-property-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 8px;text-align:left;border-radius:5px}.task-property-menu button:hover{background:color-mix(in srgb,var(--accent) 25%,transparent)}.task-property-content input{min-height:28px!important;height:28px!important;padding:4px 7px!important;outline:none!important;box-shadow:none!important;font-size:12px!important}.task-property-content .task-tags{margin-top:0}.task-property-stack summary:focus-visible{outline:1px solid var(--muted);outline-offset:2px}
 
 .task-row .task-title{font-weight:400!important;color:inherit!important;}
+
+/* Mobile app viewport: prevent focus zoom and page-wide horizontal overflow. */
+@media(max-width:760px){
+ html,body,#root{width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .workspace,.workspace.wide{min-width:0;max-width:100%;overflow-x:clip}
+ input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]{font-size:16px!important;max-width:100%;min-width:0}
+ .modal-backdrop{grid-template-columns:minmax(0,1fr);overflow:hidden}
+ .dialog{min-width:0;max-width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+ .detail-overlay,.detail-overlay.sidebar-mini{max-width:100%;overflow-x:hidden;overscroll-behavior:contain}
+ .mobile-nav button{gap:0;min-height:44px;padding:10px 0}
+ .mobile-nav button span{display:none}
+ .mobile-nav button svg{width:23px;height:23px}
+}
