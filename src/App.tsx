@@ -118,7 +118,7 @@ export default function App(){
  </aside>
  {drawer&&<button className="drawer-backdrop" onClick={()=>setDrawer(false)} aria-label="Закрыть боковое меню"/>}
  <div className={'workspace '+(collapsed?'wide':'')}>
-  <header className="topline"><button className="menu-toggle" onClick={()=>setDrawer(true)} aria-label="Открыть меню"><Menu size={21}/></button><span>IT GIRL PLANNER</span><div className="top-right"><button title="Поиск задач" aria-label="Поиск задач" onClick={()=>setSearchOpen(v=>!v)}><Search size={18}/></button><button title="Новая задача" onClick={()=>editTask()}><Plus size={19}/></button></div></header>
+  <header className="topline"><button className="menu-toggle" onClick={()=>setDrawer(true)} aria-label="Открыть меню"><Menu size={21}/></button><span className="topline-brand">IT GIRL PLANNER</span><div className="top-right"><button title="Поиск задач" aria-label="Поиск задач" onClick={()=>setSearchOpen(v=>!v)}><Search size={18}/></button><button title="Новая задача" onClick={()=>editTask()}><Plus size={19}/></button></div></header>
   <div className={("today planner inbox overdue".split(" ").includes(page)||page.startsWith("folder:")||page.startsWith("list:"))?"split-workspace":"single-workspace"}><main>
    <div className="page-heading"><h1>{title}</h1>{page==='today'&&<p>{pretty(asDate(today),{weekday:'long',day:'numeric',month:'long'})}</p>}{page==='planner'&&<p>Задачи и привычки по дням недели</p>}</div>
    {searchOpen&&<div className="search-area"><Search size={18}/><input autoFocus aria-label="Поиск по названию задач" placeholder="Поиск задач…" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Закрыть поиск" onClick={()=>{setSearchOpen(false);setSearch('')}}><X size={17}/></button></div>}
