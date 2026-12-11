@@ -80,3 +80,14 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 .calendar-workspace>.single-workspace main{width:100%;max-width:100%;min-width:0}
 .detail-overlay.calendar-task-detail{position:fixed;top:72px;bottom:0;right:0;height:calc(100dvh - 72px);overflow:auto;background:var(--bg);z-index:18}
 }
+
+/* Hide visual scrollbars without disabling scrolling. */
+*{scrollbar-width:none!important;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(min-width:761px){
+.workspace.calendar-workspace{grid-template-columns:minmax(0,1fr) 0px;transition:grid-template-columns 260ms cubic-bezier(.22,.75,.25,1)}
+.workspace.calendar-workspace.calendar-detail-open{grid-template-columns:minmax(0,1fr) var(--calendar-editor)}
+.detail-overlay.calendar-task-detail{animation:calendar-editor-enter 260ms cubic-bezier(.22,.75,.25,1) both}
+@keyframes calendar-editor-enter{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}
+@media(prefers-reduced-motion:reduce){.workspace.calendar-workspace{transition:none!important}.detail-overlay.calendar-task-detail{animation:none!important}}
