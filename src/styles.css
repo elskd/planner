@@ -176,3 +176,22 @@ body .dp-duration .dp-duration-value{display:flex!important;align-items:center!i
 .notes-workspace .note-toolbar{flex-wrap:wrap;justify-content:flex-end}
 .notes-workspace .note-title{font-size:26px!important}
 }
+
+/* Ultra Minimal: Today only */
+.ultra-today .ultra-progress{display:flex;align-items:center;gap:12px;margin:26px 0 34px;flex-wrap:wrap}
+.ultra-today .ultra-progress strong{font-size:30px;font-weight:650;line-height:1;font-family:var(--heading)}
+.ultra-today .ultra-progress span{color:var(--muted);font-size:13px}
+.ultra-today .ultra-dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.ultra-today .ultra-dots i{width:9px;height:9px;border-radius:50%;background:var(--border)}
+.ultra-today .ultra-dots i.done{background:var(--accent)}
+.ultra-today .task-list,.ultra-today .habit-list,.ultra-today .task-row,.ultra-today .habit-row,.ultra-today .empty-list,.ultra-today .section-heading,.ultra-today .habit-list section{border:0!important;box-shadow:none!important}
+.ultra-today .section-heading{padding:0 0 10px!important}
+.ultra-today .section-heading h2{font-size:22px}
+.ultra-today .task-row,.ultra-today .habit-row{background:transparent!important}
+.ultra-today .task-row{padding-left:0!important;padding-right:0!important}
+.ultra-today .habit-row{padding-left:0!important;padding-right:0!important}
+.ultra-today .empty-list{padding:10px 0;color:var(--muted)}
+.ultra-today .ultra-completed{margin-top:16px;color:var(--muted);font-size:13px}
+.ultra-today .ultra-completed summary{cursor:pointer;padding:8px 0}
+.ultra-today .today-habits{margin-top:36px}
+.ultra-today .add-link{padding-left:0!important}
