@@ -1,6 +1,6 @@
 import { useEffect,useMemo,useState } from 'react';
 import type { FormEvent } from 'react';
-import { Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, MoreHorizontal, Droplets, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
+import { Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, Droplets, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { INITIAL,load,localDate,asDate,monday,dayOffset,uid,PRIORITIES } from './model';
 import type { Store,Task,Habit,Priority,Mode,Goal,Note,NoteFolder,Character } from './model';
