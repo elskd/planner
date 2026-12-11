@@ -80,6 +80,7 @@ export default function App(){
  const [searchOpen,setSearchOpen]=useState(false);
  const [showDone,setShowDone]=useState(true);
  const [sort,setSort]=useState<'priority'|'time'|'manual'>('priority');
+ useEffect(()=>{const prevent=(e:MouseEvent)=>e.preventDefault();document.addEventListener('contextmenu',prevent);return ()=>document.removeEventListener('contextmenu',prevent)},[]);
  const today=localDate();
  const week=useMemo(()=>Array.from({length:7},(_,i)=>dayOffset(weekBase,i)),[weekBase]);
  useEffect(()=>{localStorage.setItem('itgirl-foundation-v1',JSON.stringify(store))},[store]);
