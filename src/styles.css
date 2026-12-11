@@ -69,3 +69,14 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
 
 /* Calendar keeps its own scroll region and reserves space for the task editor. */
 @media(min-width:761px){.workspace.calendar-workspace{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}.calendar-workspace>.topline{flex:0 0 72px;background:var(--bg)}.calendar-workspace>.single-workspace{flex:1;min-height:0;min-width:0;overflow:auto}.calendar-workspace>.single-workspace main{min-width:0;max-width:none}.calendar-workspace.calendar-detail-open>.single-workspace{margin-right:max(320px,calc((100vw - 240px)*.36))}.calendar-workspace.wide.calendar-detail-open>.single-workspace{margin-right:max(320px,calc((100vw - 72px)*.36))}.detail-overlay.calendar-task-detail{top:72px;bottom:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}.calendar-workspace>.single-workspace main>div{min-width:0}}
+
+/* Desktop calendar: fixed shell, independent scroll panes, no overlay on grid. */
+@media(min-width:761px){
+.workspace.calendar-workspace{--calendar-sidebar:240px;--calendar-editor:max(320px,calc((100vw - var(--calendar-sidebar))*0.36));position:fixed;inset:0 0 0 var(--calendar-sidebar);margin:0!important;width:auto;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:72px minmax(0,1fr);overflow:hidden;transition:none}
+.workspace.calendar-workspace.wide{--calendar-sidebar:72px}
+.workspace.calendar-workspace.calendar-detail-open{grid-template-columns:minmax(0,1fr) var(--calendar-editor)}
+.calendar-workspace>.topline{grid-column:1/-1;grid-row:1;position:relative;z-index:19;height:72px;min-height:72px;background:var(--bg)}
+.calendar-workspace>.single-workspace{grid-column:1;grid-row:2;margin:0!important;width:100%;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.calendar-workspace>.single-workspace main{width:100%;max-width:100%;min-width:0}
+.detail-overlay.calendar-task-detail{position:fixed;top:72px;bottom:0;right:0;height:calc(100dvh - 72px);overflow:auto;background:var(--bg);z-index:18}
+}
