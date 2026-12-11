@@ -64,3 +64,5 @@ main,.split-workspace main,.single-workspace main{padding-left:32px;padding-righ
  .mobile-nav button span{display:none}
  .mobile-nav button svg{width:23px;height:23px}
 }
+
+@media(max-width:760px){.topline .topline-brand{display:none!important}.topline .top-right{margin-left:auto}}
