@@ -130,3 +130,15 @@ body .dp-floating button.dp-confirm{justify-content:center;margin-top:5px}
 .dp-panel .dp-duration-value{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:8px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:var(--card)!important;font-size:12px!important}
 .dp-panel button.dp-switch{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:34px!important;height:20px!important;padding:2px!important;border-radius:20px!important;background:var(--border)!important}
 .dp-panel button.dp-switch.active{background:var(--accent)!important}
+
+body .dp-floating .dp-month{display:flex;align-items:center;gap:4px}
+body .dp-floating .dp-month b{flex:1;white-space:nowrap;min-width:0;font-size:13px}
+body .dp-floating .dp-month>button{flex:0 0 24px!important;width:24px!important;height:26px!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center}
+body .dp-floating .dp-grid>button{width:100%;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center}
+body .dp-floating:has(.dp-confirm){display:flex;flex-direction:column;overflow:hidden!important}
+body .dp-floating:has(.dp-confirm) .dp-options{display:flex;flex-direction:column;min-height:0}
+body .dp-floating:has(.dp-confirm) .dp-grid{flex:1;min-height:0;gap:1px}
+body .dp-floating:has(.dp-confirm) .dp-grid>button{aspect-ratio:auto;height:clamp(20px,3.2vh,29px)}
+body .dp-floating:has(.dp-confirm) label{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:3px 6px}
+body .dp-floating:has(.dp-confirm) label input{flex:1;min-width:0}
+body .dp-floating:has(.dp-confirm) .dp-confirm{flex-shrink:0}
