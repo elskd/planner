@@ -155,3 +155,24 @@ body .dp-floating.dp-endpoint .dp-endpoint-time input{width:110px!important;flex
 body .dp-floating.dp-endpoint .dp-confirm{background:var(--accent)!important;color:var(--on-accent)!important;border-radius:8px!important;min-height:32px!important;justify-content:center!important}
 body .dp-duration .dp-duration-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:6px 5px!important}
 body .dp-duration .dp-duration-value{display:flex!important;align-items:center!important;justify-content:space-between!important;white-space:nowrap!important;gap:6px!important;min-height:34px!important;padding:6px 8px!important;font-size:12px!important}
+
+/* Notes only: Apple-inspired layout */
+.notes-workspace .notes-back{display:none}
+.notes-workspace h2{font-size:23px;margin:12px 0 16px}
+.notes-workspace .notes-list-heading{display:flex;justify-content:flex-end;align-items:center;min-height:32px;color:var(--text)}
+.notes-workspace .notes-search{background:var(--surface);border-radius:10px;padding:0 10px;margin-bottom:12px}
+.notes-workspace .note-preview{gap:4px;padding:13px 12px;border-radius:10px}
+.notes-workspace .note-preview strong{font-size:15px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notes-workspace .note-preview.selected{background:color-mix(in srgb,var(--accent) 45%,var(--card))}
+.notes-workspace .note-edited-date{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 6px}
+.notes-workspace .note-title{font-size:26px;font-weight:700}
+@media(max-width:760px){
+.notes-workspace{display:block!important;min-height:65dvh}
+.notes-workspace .notes-folders,.notes-workspace .notes-list,.notes-workspace .note-editor{display:none!important;border:0;padding:0}
+.notes-workspace.notes-stage-folders .notes-folders,.notes-workspace.notes-stage-list .notes-list,.notes-workspace.notes-stage-editor .note-editor{display:flex!important;flex-direction:column}
+.notes-workspace .notes-back{display:flex!important;align-items:center;gap:3px;color:var(--text);margin-right:auto}
+.notes-workspace .notes-list-heading{justify-content:space-between}
+.notes-workspace .notes-folders .nav-link{min-height:48px}
+.notes-workspace .note-toolbar{flex-wrap:wrap;justify-content:flex-end}
+.notes-workspace .note-title{font-size:26px!important}
+}
