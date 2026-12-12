@@ -6,7 +6,19 @@ type Session={access_token:string;refresh_token:string;expires_at:number;expires
 type Row={data:Store;revision:number};
 function readSession():Session|null{try{return JSON.parse(localStorage.getItem(SESSION)||'null')}catch{return null}}
 async function request(path:string,method='GET',body?:unknown,token?:string,prefer?:string){const r=await fetch(URL+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||'Ошибка соединения '+r.status);return data}
-const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
+const same=(a:unknown,b:unknown)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function merge(b:unknown,l:unknown,r:unknown):unknown{
+ if(same(l,b))return r;if(same(r,b)||same(l,r))return l;
+ if(Array.isArray(b)&&Array.isArray(l)&&Array.isArray(r)&&[...b,...l,...r].every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
+ const ids=new Set([...l,...r].map(x=>x.id));return [...ids].map(id=>merge(b.find(x=>x.id===id),l.find(x=>x.id===id),r.find(x=>x.id===id))).filter(x=>x!==undefined);
+ }
+ if([b,l,r].every(x=>x!==null&&typeof x==='object'&&!Array.isArray(x))){
+ const bb=b as Record<string,unknown>,ll=l as Record<string,unknown>,rr=r as Record<string,unknown>;
+ return Object.fromEntries([...new Set([...Object.keys(bb),...Object.keys(ll),...Object.keys(rr)])].map(k=>[k,merge(bb[k],ll[k],rr[k])]).filter(([,v])=>v!==undefined));
+ }
+ return l;
+}
 export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const [session,setSession]=useState(readSession),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState<Row|null>(null);
  const current=useRef(store);current.current=store;
@@ -22,8 +34,12 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  if(!base.current){try{base.current=JSON.parse(localStorage.getItem(marker)||'null')}catch{}}
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');base.current=result[0]}
  else if(!base.current){if(!same(local,remote.data)){blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}base.current=remote}
- else if(remote.revision!==base.current.revision&&!same(local,base.current.data)&&!same(local,remote.data)){blocked.current=true;setConflict(remote);setStatus('Изменения на двух устройствах');return}
- else if(remote.revision!==base.current.revision){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));setStore(remote.data)}base.current=remote}
+ else if(remote.revision!==base.current.revision&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
+ localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));
+ localStorage.setItem('itgirl-cloud-remote-backup',JSON.stringify(remote.data));
+ base.current=remote;localStorage.setItem(marker,JSON.stringify(remote));
+ current.current=merged;setStore(merged);setStatus('Синхронизация…');return}
+ else if(remote.revision!==base.current.revision){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
  else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result.length){setStatus('Повторная синхронизация…');return}base.current=result[0]}
  if(base.current)localStorage.setItem(marker,JSON.stringify(base.current));setStatus('Синхронизировано');
  }catch(e){setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false}}
