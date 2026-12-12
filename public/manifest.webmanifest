@@ -9,9 +9,15 @@
   "theme_color": "#F4CEDD",
   "icons": [
     {
-      "src": "butterfly-v2.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "butterfly-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "butterfly-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ],
