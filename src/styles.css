@@ -182,7 +182,7 @@ body .dp-duration .dp-duration-value{display:flex!important;align-items:center!i
 
 /* Spacious numeric habit entry; existing +/- controls remain separate. */
 .habit-actions{align-items:center}
-.habit-actions input[aria-label="Количество"]{box-sizing:border-box!important;width:clamp(92px,10vw,128px)!important;min-width:0!important;height:34px!important;padding:5px 12px!important;border:1px solid var(--border)!important;border-radius:9px!important;background:var(--surface)!important;color:var(--text)!important;font:inherit;text-align:center;line-height:normal;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none!important;box-shadow:none!important}
+.habit-actions input[aria-label="Количество"]{box-sizing:border-box!important;width:82px!important;min-width:0!important;height:34px!important;padding:5px 12px!important;border:1px solid var(--border)!important;border-radius:9px!important;background:var(--surface)!important;color:var(--text)!important;font:inherit;text-align:center;line-height:normal;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none!important;box-shadow:none!important}
 .habit-actions input[aria-label="Количество"]::-webkit-inner-spin-button,.habit-actions input[aria-label="Количество"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .habit-actions input[aria-label="Количество"]:focus{border-color:var(--accent)!important;background:var(--bg)!important}
-@media(max-width:760px){.habit-actions input[aria-label="Количество"]{width:88px!important;padding:5px 8px!important}}
+@media(max-width:760px){.habit-actions input[aria-label="Количество"]{width:76px!important;padding:5px 8px!important}}
