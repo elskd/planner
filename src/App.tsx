@@ -168,7 +168,7 @@ export default function App(){
    <div className="page-heading"><h1>{title}</h1>{page==='today'&&<p>{pretty(asDate(today),{weekday:'long',day:'numeric',month:'long'})}</p>}{page==='planner'&&<p>Задачи и привычки по дням недели</p>}</div>
    {searchOpen&&<div className="search-area"><Search size={18}/><input autoFocus aria-label="Поиск по названию задач" placeholder="Поиск задач…" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Закрыть поиск" onClick={()=>{setSearchOpen(false);setSearch('')}}><X size={17}/></button></div>}
    {page==='today'&&<div className="today-layout editorial-today"><style>{`
-.editorial-today{max-width:780px}
+.editorial-today{max-width:none;width:100%;box-sizing:border-box}
 .editorial-today .editorial-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:8px 0 36px}
 .editorial-today .editorial-stat{display:flex;flex-direction:column;gap:10px;min-width:0}
 .editorial-today .editorial-stat small{color:var(--muted);font-size:12px}
@@ -176,7 +176,8 @@ export default function App(){
 .editorial-today .editorial-stat strong span{color:var(--muted);font-weight:400}
 .editorial-today .editorial-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .editorial-today .editorial-section-head h2{margin:0;font-size:20px;font-weight:600}
-.editorial-today .task-list,.editorial-today .task-row{border:0!important}
+.editorial-today .task-list{border:0!important}
+.editorial-today .task-row{border:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;border-radius:8px;box-sizing:border-box;width:100%;margin-bottom:6px}
 .editorial-today .editorial-habits{margin-top:36px}
 .editorial-today .editorial-habits .habit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}
 .editorial-today .editorial-habits .habit-list>section{display:contents}
