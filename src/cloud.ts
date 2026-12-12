@@ -22,9 +22,9 @@ function merge(b:unknown,l:unknown,r:unknown):unknown{
 export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const [session,setSession]=useState(readSession),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState<Row|null>(null);
  const current=useRef(store);current.current=store;
- const auth=useRef(session);const running=useRef(false);const base=useRef<Row|null>(null);const blocked=useRef(false);
+ const auth=useRef(session);const running=useRef(false);const base=useRef<Row|null>(null);const blocked=useRef(false);const firstLogin=useRef(false);
  function saveSession(s:Session){const next={...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in};localStorage.setItem(SESSION,JSON.stringify(next));auth.current=next;setSession(next);return next}
- async function login(email:string,password:string,signup:boolean){setBusy(true);try{const s=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password});if(s.access_token){base.current=null;blocked.current=false;saveSession(s);setStatus('Подключение…')}else setStatus('Подтверди почту и затем войди.')}catch(e){setStatus(String(e instanceof Error?e.message:e))}finally{setBusy(false)}}
+ async function login(email:string,password:string,signup:boolean){setBusy(true);try{const s=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password});if(s.access_token){base.current=null;blocked.current=false;firstLogin.current=!localStorage.getItem('itgirl-cloud-connected-'+s.user.id)&&!localStorage.getItem('itgirl-cloud-base-'+s.user.id);saveSession(s);setStatus('Подключение…')}else setStatus('Подтверди почту и затем войди.')}catch(e){setStatus(String(e instanceof Error?e.message:e))}finally{setBusy(false)}}
  async function sync(){if(running.current||blocked.current||!auth.current)return;running.current=true;const id=auth.current.user.id;try{
  let s=auth.current;if(s.expires_at<Date.now()/1000+120){s=saveSession(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token}))}
  const path='/rest/v1/planner_state?user_id=eq.'+encodeURIComponent(id);
@@ -33,7 +33,7 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const marker='itgirl-cloud-base-'+id;
  if(!base.current){try{base.current=JSON.parse(localStorage.getItem(marker)||'null')}catch{}}
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');base.current=result[0]}
- else if(!base.current){if(!same(local,remote.data)){blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}base.current=remote}
+ else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
  else if(remote.revision!==base.current.revision&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
  localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));
  localStorage.setItem('itgirl-cloud-remote-backup',JSON.stringify(remote.data));
@@ -41,11 +41,11 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  current.current=merged;setStore(merged);setStatus('Синхронизация…');return}
  else if(remote.revision!==base.current.revision){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
  else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result.length){setStatus('Повторная синхронизация…');return}base.current=result[0]}
- if(base.current)localStorage.setItem(marker,JSON.stringify(base.current));setStatus('Синхронизировано');
+ if(base.current){localStorage.setItem('itgirl-cloud-connected-'+id,'1');firstLogin.current=false;localStorage.setItem(marker,JSON.stringify(base.current))}setStatus('Синхронизировано');
  }catch(e){setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false}}
  useEffect(()=>{if(!session)return;const tick=()=>void sync();const timer=window.setInterval(tick,5000);window.addEventListener('focus',tick);window.addEventListener('online',tick);tick();return()=>{window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
- function resolve(useRemote:boolean){if(!conflict||!auth.current)return;try{localStorage.setItem('itgirl-cloud-backup',JSON.stringify(current.current));base.current=conflict;localStorage.setItem('itgirl-cloud-base-'+auth.current.user.id,JSON.stringify(conflict));if(useRemote){current.current=conflict.data;setStore(conflict.data)}setConflict(null);blocked.current=false;setStatus('Подключение…');if(!useRemote)void sync()}catch{setStatus('Не удалось сохранить резервную копию')}}
+ function resolve(useRemote:boolean){if(!conflict||!auth.current)return;try{localStorage.setItem('itgirl-cloud-backup',JSON.stringify(current.current));base.current=conflict;firstLogin.current=false;localStorage.setItem('itgirl-cloud-connected-'+auth.current.user.id,'1');localStorage.setItem('itgirl-cloud-base-'+auth.current.user.id,JSON.stringify(conflict));if(useRemote){current.current=conflict.data;setStore(conflict.data)}setConflict(null);blocked.current=false;setStatus('Подключение…');if(!useRemote)void sync()}catch{setStatus('Не удалось сохранить резервную копию')}}
  async function logout(){if(running.current){setStatus('Дождись завершения синхронизации');return}const s=auth.current;auth.current=null;localStorage.removeItem(SESSION);base.current=null;blocked.current=false;setConflict(null);setSession(null);setStatus('');if(s)try{await request('/auth/v1/logout?scope=local','POST',undefined,s.access_token)}catch{}}
  return {session,status,busy,conflict,login,logout,resolve,sync};
 }
