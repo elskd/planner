@@ -179,3 +179,10 @@ body .dp-duration .dp-duration-value{display:flex!important;align-items:center!i
 
 /* Habit editor only */
 .habit-editor-form{display:flex;flex-direction:column;gap:14px}.habit-editor-form label{display:flex!important;flex-direction:column;gap:8px!important;margin:0!important;min-width:0}.habit-editor-form label>input,.habit-editor-form label>button,.habit-editor-form .habit-name-line>input{box-sizing:border-box;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;max-width:100%;font-size:13px;font-weight:400}.habit-editor-form .habit-name-line{display:flex;align-items:center;gap:10px;margin-top:-6px}.habit-editor-form .habit-name-line>input{flex:1;min-width:0}.habit-editor-form .habit-target-fields{display:flex;flex-direction:column;gap:14px}.habit-editor-form .form-footer{margin-top:8px}.habit-editor-form label>button{padding:0 12px!important}.habit-editor-form .habit-name-line>div>button{flex-shrink:0}.habit-editor-form label>input{padding:0 12px!important}
+
+/* Spacious numeric habit entry; existing +/- controls remain separate. */
+.habit-actions{align-items:center}
+.habit-actions input[aria-label="Количество"]{box-sizing:border-box!important;width:clamp(92px,10vw,128px)!important;min-width:0!important;height:34px!important;padding:5px 12px!important;border:1px solid var(--border)!important;border-radius:9px!important;background:var(--surface)!important;color:var(--text)!important;font:inherit;text-align:center;line-height:normal;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none!important;box-shadow:none!important}
+.habit-actions input[aria-label="Количество"]::-webkit-inner-spin-button,.habit-actions input[aria-label="Количество"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.habit-actions input[aria-label="Количество"]:focus{border-color:var(--accent)!important;background:var(--bg)!important}
+@media(max-width:760px){.habit-actions input[aria-label="Количество"]{width:88px!important;padding:5px 8px!important}}
