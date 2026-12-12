@@ -186,3 +186,9 @@ body .dp-duration .dp-duration-value{display:flex!important;align-items:center!i
 .habit-actions input[aria-label="Количество"]::-webkit-inner-spin-button,.habit-actions input[aria-label="Количество"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .habit-actions input[aria-label="Количество"]:focus{border-color:var(--accent)!important;background:var(--bg)!important}
 @media(max-width:760px){.habit-actions input[aria-label="Количество"]{width:76px!important;padding:5px 8px!important}}
+
+/* Global persistent header: all authenticated workspace routes. */
+.workspace:not(.calendar-workspace){padding-top:72px}
+.workspace:not(.calendar-workspace)>.topline{position:fixed;top:0;left:240px;right:0;height:72px;z-index:19;background:var(--bg)}
+.workspace.wide:not(.calendar-workspace)>.topline{left:72px}
+@media(max-width:760px){.workspace:not(.calendar-workspace){padding-top:65px}.workspace:not(.calendar-workspace)>.topline,.workspace.wide:not(.calendar-workspace)>.topline{left:0;height:65px}.workspace.calendar-workspace{grid-template-rows:65px minmax(0,1fr)}.calendar-workspace>.topline{height:65px;min-height:65px}}
