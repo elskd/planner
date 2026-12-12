@@ -176,3 +176,6 @@ body .dp-duration .dp-duration-value{display:flex!important;align-items:center!i
 .notes-workspace .note-toolbar{flex-wrap:wrap;justify-content:flex-end}
 .notes-workspace .note-title{font-size:26px!important}
 }
+
+/* Habit editor only */
+.habit-editor-form{display:flex;flex-direction:column;gap:14px}.habit-editor-form label{display:flex!important;flex-direction:column;gap:8px!important;margin:0!important;min-width:0}.habit-editor-form label>input,.habit-editor-form label>button,.habit-editor-form .habit-name-line>input{box-sizing:border-box;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;max-width:100%;font-size:13px;font-weight:400}.habit-editor-form .habit-name-line{display:flex;align-items:center;gap:10px;margin-top:-6px}.habit-editor-form .habit-name-line>input{flex:1;min-width:0}.habit-editor-form .habit-target-fields{display:flex;flex-direction:column;gap:14px}.habit-editor-form .form-footer{margin-top:8px}.habit-editor-form label>button{padding:0 12px!important}.habit-editor-form .habit-name-line>div>button{flex-shrink:0}.habit-editor-form label>input{padding:0 12px!important}
