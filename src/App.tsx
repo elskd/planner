@@ -169,22 +169,28 @@ export default function App(){
    {searchOpen&&<div className="search-area"><Search size={18}/><input autoFocus aria-label="Поиск по названию задач" placeholder="Поиск задач…" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Закрыть поиск" onClick={()=>{setSearchOpen(false);setSearch('')}}><X size={17}/></button></div>}
    {page==='today'&&<div className="today-layout editorial-today"><style>{`
 .editorial-today{max-width:780px}
-.editorial-today .editorial-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:12px 0 48px}
-.editorial-today .editorial-stat{display:flex;flex-direction:column;gap:12px;min-width:0}
+.editorial-today .editorial-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:8px 0 36px}
+.editorial-today .editorial-stat{display:flex;flex-direction:column;gap:10px;min-width:0}
 .editorial-today .editorial-stat small{color:var(--muted);font-size:12px}
 .editorial-today .editorial-stat strong{font-family:var(--heading);font-size:30px;font-weight:500;line-height:1.15;letter-spacing:-.04em}
 .editorial-today .editorial-stat strong span{color:var(--muted);font-weight:400}
-.editorial-today .editorial-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.editorial-today .editorial-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .editorial-today .editorial-section-head h2{margin:0;font-size:20px;font-weight:600}
-.editorial-today .task-row{border-bottom:0!important}
-.editorial-today .editorial-habits{margin-top:48px}
-.editorial-today .editorial-habits .habit-list>section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:16px}
-.editorial-today .editorial-habits .habit-list>section>button{grid-column:1/-1}
-.editorial-today .editorial-habits .habit-row{border:1px solid var(--border);border-radius:12px;padding:16px 12px;min-height:84px;align-items:center}
-.editorial-today .editorial-habits .habit-body{min-width:0}
-.editorial-today .editorial-done{margin-top:20px;color:var(--muted);font-size:13px}
+.editorial-today .task-list,.editorial-today .task-row{border:0!important}
+.editorial-today .editorial-habits{margin-top:36px}
+.editorial-today .editorial-habits .habit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}
+.editorial-today .editorial-habits .habit-list>section{display:contents}
+.editorial-today .editorial-habits .habit-list>section>button{display:none!important}
+.editorial-today .editorial-habits .habit-list>.add-link,.editorial-today .editorial-habits .empty-list{grid-column:1/-1}
+.editorial-today .editorial-habits .habit-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:32px 1fr;gap:12px 4px;border:1px solid var(--border);border-radius:12px;padding:16px;min-height:132px;align-items:start;min-width:0;box-sizing:border-box}
+.editorial-today .editorial-habits .habit-icon{grid-column:1;grid-row:1;justify-self:start;align-self:center}
+.editorial-today .editorial-habits .habit-actions{grid-column:2;grid-row:1;justify-self:end;align-self:center;gap:4px}
+.editorial-today .editorial-habits .habit-body{grid-column:1/-1;grid-row:2;min-width:0;width:100%;gap:6px;align-self:end;overflow-wrap:anywhere}
+.editorial-today .editorial-habits .habit-body small{white-space:normal}
+.editorial-today .editorial-done{margin-top:12px;color:var(--muted);font-size:13px}
 .editorial-today .editorial-done summary{cursor:pointer;padding:8px 0}
-@media(max-width:760px){.editorial-today .editorial-summary{gap:12px;margin-bottom:32px}.editorial-today .editorial-stat strong{font-size:23px}.editorial-today .editorial-habits{margin-top:32px}.editorial-today .editorial-habits .habit-list>section{grid-template-columns:1fr}}
+@media(max-width:1100px){.editorial-today .editorial-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.editorial-today .editorial-summary{gap:12px;margin-bottom:28px}.editorial-today .editorial-stat strong{font-size:23px}.editorial-today .editorial-habits{margin-top:28px}.editorial-today .editorial-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-today .editorial-habits .habit-row{padding:12px}}
 `}</style>{(()=>{const eligible=store.habits.filter(h=>h.frequency!=='days'||h.days?.includes(asDate(today).getDay()));const c=store.character||DEFAULT_CHARACTER;const xp=store.tasks.filter(t=>t.completed&&t.date===today).reduce((n,t)=>n+(t.xp??store.lists.find(l=>l.id===t.listId)?.xp??c.taskXP),0)+store.habits.reduce((n,h)=>n+Math.round((h.xp??c.habitXP)*Math.min(1,(h.logs[today]||0)/h.target)),0);const row=(t:Task)=><TaskRow key={t.id} task={t} onCheck={()=>checkTask(t.id)} onEdit={()=>editTask(t)} listName={taskListName(t)} listColor={store.lists.find(l=>l.id===t.listId)?.color||store.folders.find(f=>f.id===t.folderId)?.color}/>;return <><div className="editorial-summary"><div className="editorial-stat"><small>Задачи выполнены</small><strong>{String(completedCount).padStart(2,'0')} <span>/ {String(taskCount).padStart(2,'0')}</span></strong></div><div className="editorial-stat"><small>Привычки выполнены</small><strong>{String(eligible.filter(h=>(h.logs[today]||0)>=h.target).length).padStart(2,'0')} <span>/ {String(eligible.length).padStart(2,'0')}</span></strong></div><div className="editorial-stat"><small>Получено сегодня</small><strong>{xp} <span style={{fontSize:14}}>XP</span></strong></div></div><section><div className="editorial-section-head"><h2>Задачи</h2><div className="filters"><button title="Сортировка" onClick={()=>setSort(s=>s==='priority'?'time':s==='time'?'manual':'priority')}><SlidersHorizontal size={17}/></button><button title="Добавить задачу" onClick={()=>editTask()}><Plus size={19}/></button></div></div><div className="task-list">{visibleTasks.filter(t=>!t.completed).map(row)}{!taskCount&&<div className="empty-list">Здесь пока нет задач.</div>}<button className="add-link" onClick={()=>editTask()}><Plus size={16}/>Добавить задачу</button>{completedCount>0&&<details className="editorial-done"><summary>Выполненные задачи · {completedCount}</summary>{visibleTasks.filter(t=>t.completed).map(row)}</details>}</div></section><section className="editorial-habits"><div className="editorial-section-head"><h2>Привычки</h2><button className="add-link" title="Добавить привычку" onClick={()=>openHabit()}><Plus size={19}/></button></div>{renderHabits(today)}</section></>})()}</div>}
    {page==='planner'&&<div className="content-narrow"><div className="tabs"><button className={tab==='tasks'?'active':''} onClick={()=>setTab('tasks')}>Задачи</button><button className={tab==='habits'?'active':''} onClick={()=>setTab('habits')}>Привычки</button></div>{renderWeek()}<div className="day-title"><h2>{pretty(asDate(selected),{day:'numeric',month:'long'})}</h2>{tab==='tasks'&&<div className="filters"><button title="Сортировка" onClick={()=>setSort(s=>s==='priority'?'time':s==='time'?'manual':'priority')}><SlidersHorizontal size={17}/> {sort==='priority'?'Приоритет':sort==='time'?'Время':'Вручную'}</button><button title="Показывать выполненные" onClick={()=>setShowDone(x=>!x)}>{showDone?'Все':'Активные'}</button></div>}</div>{tab==='tasks'?renderTasks():renderHabits(selected)}</div>}
    {(page==='inbox'||page==='overdue'||page.startsWith('list:')||page.startsWith('folder:')||page.startsWith('tag:'))&&<div className="content-narrow">{page.startsWith('folder:')&&<div className="folder-content">{store.lists.filter(l=>l.folderId===page.slice(7)).map(l=><button className="folder-chip" key={l.id} onClick={()=>navigate('list:'+l.id)}><List size={17}/>{l.name}<ChevronRight size={16}/></button>)}<button className="folder-chip" onClick={()=>openGroup('list',page.slice(7))}><Plus size={16}/>Новый список</button></div>}{renderTasks()}</div>}
