@@ -22,10 +22,10 @@ function merge(b:unknown,l:unknown,r:unknown):unknown{
 export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const [session,setSession]=useState(readSession),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState<Row|null>(null);
  const current=useRef(store);current.current=store;
- const auth=useRef(session);const running=useRef(false);const base=useRef<Row|null>(null);const blocked=useRef(false);const firstLogin=useRef(false);
+ const auth=useRef(session);const running=useRef(false);const pending=useRef(false);const base=useRef<Row|null>(null);const blocked=useRef(false);const firstLogin=useRef(false);
  function saveSession(s:Session){const next={...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in};localStorage.setItem(SESSION,JSON.stringify(next));auth.current=next;setSession(next);return next}
  async function login(email:string,password:string,signup:boolean){setBusy(true);try{const s=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password});if(s.access_token){base.current=null;blocked.current=false;firstLogin.current=!localStorage.getItem('itgirl-cloud-connected-'+s.user.id)&&!localStorage.getItem('itgirl-cloud-base-'+s.user.id);saveSession(s);setStatus('Подключение…')}else setStatus('Подтверди почту и затем войди.')}catch(e){setStatus(String(e instanceof Error?e.message:e))}finally{setBusy(false)}}
- async function sync(){if(running.current||blocked.current||!auth.current)return;running.current=true;setStatus('Синхронизация…');const id=auth.current.user.id;try{
+ async function sync(){if(blocked.current||!auth.current)return;if(running.current){pending.current=true;return;}running.current=true;setStatus('Синхронизация…');const id=auth.current.user.id;try{
  let s=auth.current;if(s.expires_at<Date.now()/1000+120){s=saveSession(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token}))}
  const path='/rest/v1/planner_state?user_id=eq.'+encodeURIComponent(id);
  const rows:Row[]=await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
@@ -42,9 +42,24 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  else if(remote.revision!==base.current.revision){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
  else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result.length){setStatus('Повторная синхронизация…');return}base.current=result[0]}
  if(base.current){localStorage.setItem('itgirl-cloud-connected-'+id,'1');firstLogin.current=false;localStorage.setItem(marker,JSON.stringify(base.current))}setStatus('Синхронизировано');
- }catch(e){setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false}}
+ }catch(e){setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false;if(pending.current){pending.current=false;window.setTimeout(()=>void sync(),0)}}}
  useEffect(()=>{if(!session)return;const tick=()=>void sync();const timer=window.setInterval(tick,5000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
+ useEffect(()=>{
+ if(!session)return;
+ const id=session.user.id;let ws:WebSocket|null=null;let retry=0;let heartbeat=0;let disposed=false;let seq=0;
+ const topic='realtime:planner-'+id;
+ const send=(event:string,payload:unknown,t=topic)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({topic:t,event,payload,ref:String(++seq)}))};
+ const connect=()=>{if(disposed||!auth.current||ws?.readyState===WebSocket.OPEN||ws?.readyState===WebSocket.CONNECTING)return;
+ ws=new WebSocket(URL.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0');
+ ws.onopen=()=>{send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'planner_state',filter:'user_id=eq.'+id}]},access_token:auth.current?.access_token});void sync();heartbeat=window.setInterval(()=>{send('heartbeat',{},'phoenix');send('access_token',{access_token:auth.current?.access_token})},25000)};
+ ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='postgres_changes'||(m.event==='phx_reply'&&m.topic===topic&&m.payload?.response?.postgres_changes))void sync();if(m.event==='phx_error'||m.event==='phx_close')ws?.close()}catch{}};
+ ws.onerror=()=>ws?.close();ws.onclose=()=>{window.clearInterval(heartbeat);if(!disposed)retry=window.setTimeout(connect,1500)};
+ };
+ const resume=()=>{if(document.visibilityState==='visible'){connect();void sync()}};
+ connect();document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);
+ return()=>{disposed=true;window.clearTimeout(retry);window.clearInterval(heartbeat);ws?.close();document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume)};
+ },[session?.user.id]);
  function resolve(useRemote:boolean){if(!conflict||!auth.current)return;try{localStorage.setItem('itgirl-cloud-backup',JSON.stringify(current.current));base.current=conflict;firstLogin.current=false;localStorage.setItem('itgirl-cloud-connected-'+auth.current.user.id,'1');localStorage.setItem('itgirl-cloud-base-'+auth.current.user.id,JSON.stringify(conflict));if(useRemote){current.current=conflict.data;setStore(conflict.data)}setConflict(null);blocked.current=false;setStatus('Подключение…');if(!useRemote)void sync()}catch{setStatus('Не удалось сохранить резервную копию')}}
  async function logout(){if(running.current){setStatus('Дождись завершения синхронизации');return}const s=auth.current;auth.current=null;localStorage.removeItem(SESSION);base.current=null;blocked.current=false;setConflict(null);setSession(null);setStatus('');if(s)try{await request('/auth/v1/logout?scope=local','POST',undefined,s.access_token)}catch{}}
  return {session,status,busy,conflict,login,logout,resolve,sync};
