@@ -89,7 +89,8 @@ export default function App(){
  useEffect(()=>{const check=()=>{const due=store.tasks.filter(t=>!t.completed&&t.reminder&&t.reminderSent!==t.reminder&&new Date(t.reminder).getTime()<=Date.now());if(!due.length)return;setReminderAlerts(a=>[...a,...due.filter(t=>!a.some(x=>x.id===t.id)).map(t=>({id:t.id,title:t.title}))]);setStore(st=>({...st,tasks:st.tasks.map(t=>due.some(d=>d.id===t.id&&d.reminder===t.reminder)?{...t,reminderSent:t.reminder}:t)}))};check();const timer=window.setInterval(check,15000);return()=>window.clearInterval(timer)},[store.tasks]);
  const [page,setPage]=useState<Page>(()=>{try{const p=decodeURIComponent(window.location.hash.slice(1))||localStorage.getItem('itgirl-last-page')||store.homePage||'today';return ['today','planner','calendar','goals','notes','character','settings','inbox','overdue'].includes(p)||store.folders.some(f=>p==='folder:'+f.id)||store.lists.some(l=>p==='list:'+l.id)?p:'today'}catch{return 'today'}});
  useEffect(()=>{window.history.replaceState(null,'','#'+encodeURIComponent(page));try{localStorage.setItem('itgirl-last-page',page)}catch{}},[page]);
- const [tab,setTab]=useState<'tasks'|'habits'>('tasks');
+ const [tab,setTab]=useState<'tasks'|'habits'>(()=>localStorage.getItem('itgirl-planner-tab')==='habits'?'habits':'tasks');
+ useEffect(()=>{localStorage.setItem('itgirl-planner-tab',tab)},[tab]);
  const [weekBase,setWeekBase]=useState<Date>(()=>monday(new Date()));
  const [selected,setSelected]=useState<string>(()=>localDate());
  const [drawer,setDrawer]=useState(false);
