@@ -176,7 +176,8 @@ export default function App(){
 .editorial-today .editorial-stat strong span{color:var(--muted);font-weight:400}
 .editorial-today .editorial-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .editorial-today .editorial-section-head h2{margin:0;font-size:20px;font-weight:600}
-.editorial-today .task-list{border:0!important}
+.editorial-today .task-list{border:0!important;display:flow-root}
+.editorial-today .task-list>.add-link{margin-bottom:0}
 .editorial-today .task-row{border:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;border-radius:8px;box-sizing:border-box;width:100%;margin-bottom:6px}
 .editorial-today .editorial-habits{margin-top:36px}
 .editorial-today .editorial-habits .habit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}
