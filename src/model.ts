@@ -1,4 +1,4 @@
-export type Priority='MIT'|'Urgent'|'High'|'Buffer'|'';
+export type Priority='MIT'|'High'|'Buffer'|'Urgent'|'';
 export type Subtask={id:string;title:string;completed:boolean};
 export type Task={reminder?:string;reminderSent?:string;tags?:string[];endDate?:string;repeat?:'daily'|'weekly'|'monthly'|'yearly'|'weekdays';seriesId?:string;traitIds?:string[];xp?:number;subtasks?:Subtask[];id:string;title:string;date:string;start:string;end:string;priority:Priority;listId:string;folderId:string;completed:boolean;notes:string;createdAt:number};
 export type Habit={skipped?:string[];icon?:string;traitIds?:string[];xp?:number;kind?:'check'|'count'|'quantity';category?:string;frequency?:'daily'|'days'|'week'|'month';days?:number[];frequencyTarget?:number;id:string;title:string;target:number;unit:string;logs:Record<string,number>;createdAt:number};
@@ -19,4 +19,4 @@ export function asDate(s:string):Date{const [y,m,d]=s.split('-').map(Number);ret
 export function monday(d:Date):Date{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 export function dayOffset(d:Date,n:number):Date{const x=new Date(d);x.setDate(x.getDate()+n);return x}
 export const uid=()=>crypto.randomUUID();
-export const PRIORITIES:Priority[]=['MIT','Urgent','High','Buffer',''];
+export const PRIORITIES:Priority[]=['MIT','High','Buffer','Urgent',''];
