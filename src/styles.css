@@ -225,3 +225,6 @@ html body label:focus-within:has(input,textarea,select){outline:none!important;b
 }
 @keyframes ig-page-enter{from{transform:translateX(24px);opacity:.55}to{transform:translateX(0);opacity:1}}
 @keyframes ig-dialog-enter{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Center day labels and selection circles in both date pickers. */
+body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;justify-self:center!important;align-self:center!important;box-sizing:border-box!important;width:28px!important;height:28px!important;max-width:100%;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;line-height:1!important;border-radius:50%!important;aspect-ratio:1!important}
