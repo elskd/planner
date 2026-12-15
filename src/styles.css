@@ -216,3 +216,12 @@ html body label:focus-within:has(input,textarea,select){outline:none!important;b
 .workspace.calendar-workspace{grid-template-rows:60px minmax(0,1fr)}
 .workspace .page-heading{padding-top:18px}
 }
+
+/* Mobile navigation transitions */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+.goal-view,.goal-edit-form,.notes-stage-editor .note-editor,.detail-overlay .dialog{animation:ig-page-enter 220ms cubic-bezier(.22,.75,.25,1) both}
+.modal-backdrop .dialog,.gv-form{animation:ig-dialog-enter 220ms cubic-bezier(.22,.75,.25,1) both}
+.goal-popup{animation:ig-dialog-enter 140ms ease-out both}
+}
+@keyframes ig-page-enter{from{transform:translateX(24px);opacity:.55}to{transform:translateX(0);opacity:1}}
+@keyframes ig-dialog-enter{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
