@@ -19,5 +19,9 @@
     "@vitejs/plugin-react": "^4.4.1",
     "typescript": "~5.7.2",
     "vite": "^6.0.5"
+  },
+  "overrides": {
+    "@babel/core": "7.26.10",
+    "@babel/helpers": "7.26.10"
   }
 }
