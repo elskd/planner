@@ -1,0 +1,29 @@
+import {asDate,dayOffset,localDate,monday} from './model';
+import type {Goal,GoalAttendance,GoalLink,RegularAction,Store,Task} from './model';
+export type SourceType=GoalLink['sourceType'];
+export const activeGoal=(g:Goal)=>!g.status||g.status==='active';
+export const linkedGoals=(s:Store,type:SourceType,id:string)=>(s.goalLinks??[]).filter(l=>l.sourceType===type&&l.sourceId===id).map(l=>l.goalId);
+export function setSourceGoals(s:Store,type:SourceType,id:string,ids:string[],at=Date.now()):GoalLink[]{
+ const old=s.goalLinks??[];const wanted=new Set(ids);const keep=old.filter(l=>l.sourceType!==type||l.sourceId!==id||wanted.has(l.goalId));
+ for(const goalId of wanted)if(!keep.some(l=>l.sourceType===type&&l.sourceId===id&&l.goalId===goalId))keep.push({id:`${type}:${id}:${goalId}`,sourceType:type,sourceId:id,goalId,createdAt:at});
+ return keep;
+}
+export function taskGoalIds(s:Store,t:Task){return [...new Set([...linkedGoals(s,'list',t.listId).filter(id=>!t.excludedGoalIds?.includes(id)),...linkedGoals(s,'task',t.id)])];}
+export function periodBounds(period:RegularAction['period'],day:string){const d=asDate(day);const start=period==='week'?monday(d):period==='month'?new Date(d.getFullYear(),d.getMonth(),1):d;const end=period==='week'?dayOffset(start,7):period==='month'?new Date(d.getFullYear(),d.getMonth()+1,1):dayOffset(start,1);return {start:localDate(start),end:localDate(end)};}
+export function regularTotal(a:RegularAction,day:string){const {start,end}=periodBounds(a.period,day);return Object.entries(a.logs).reduce((n,[d,v])=>d>=start&&d<end?n+Math.max(0,v):n,0);}
+export function regularPeriods(a:RegularAction,today:string){const first=Object.keys(a.logs).filter(d=>d<=today).sort()[0];let cursor=periodBounds(a.period,first&&first<localDate(new Date(a.createdAt))?first:localDate(new Date(a.createdAt))).start;const rows:{start:string;end:string;count:number;complete:boolean}[]=[];while(cursor<=today){const b=periodBounds(a.period,cursor);rows.push({...b,count:regularTotal(a,cursor),complete:b.end<=today});cursor=b.end;}return rows.reverse();}
+export const totalAttendance=(s:Store,g:Goal)=>g.status==='achieved'&&g.completionSnapshot?g.completionSnapshot.showedUp:(s.goalAttendance??[]).filter(x=>x.goalId===g.id).reduce((n,x)=>n+x.count,0);
+// Reconcile only explicit local mutations, never cloud loads. Stable IDs deduplicate synced operations.
+export function reconcileActivity(before:Store,after:Store,now=Date.now()):Store{
+ if(before.tasks===after.tasks&&before.habits===after.habits&&before.regularActions===after.regularActions)return after;
+ const entries=new Map((after.goalAttendance??[]).map(e=>[e.id,e]));const active=new Set((after.goals??[]).filter(activeGoal).map(g=>g.id));let changed=false;
+ const credit=(type:GoalAttendance['sourceType'],id:string,title:string,date:string,delta:number,ids:string[])=>{
+  if(!delta)return;
+  if(delta<0){for(const [key,e] of entries){if(e.sourceType!==type||e.sourceId!==id||e.date!==date||!active.has(e.goalId)||e.count<=0)continue;const count=Math.max(0,e.count+delta);entries.set(key,{...e,count});changed=true;}return;}
+  for(const goalId of new Set(ids)){if(!active.has(goalId))continue;const key=`${goalId}:${type}:${id}:${date}`;const current=entries.get(key);entries.set(key,{id:key,goalId,sourceType:type,sourceId:id,date,count:(current?.count??0)+delta,title});changed=true;}
+ };
+ if(before.tasks!==after.tasks)for(const t of after.tasks){const prev=before.tasks.find(x=>x.id===t.id);if(!!prev?.completed===!!t.completed)continue;const date=localDate(new Date(t.completed?t.completedAt??now:prev?.completedAt??now));if(t.completed)credit('task',t.id,t.title,date,1,taskGoalIds(after,t));else{const dates=[...entries.values()].filter(e=>e.sourceType==='task'&&e.sourceId===t.id&&e.count>0).map(e=>e.date);for(const d of new Set(dates.length?dates:[date]))credit('task',t.id,t.title,d,-1,[]);}}
+ if(before.habits!==after.habits)for(const h of after.habits){const old=before.habits.find(x=>x.id===h.id);if(!old)continue;for(const date of new Set([...Object.keys(old.logs),...Object.keys(h.logs),...(old.skipped??[]),...(h.skipped??[])])){if((old.logs[date]??0)===(h.logs[date]??0)&&!!old.skipped?.includes(date)===!!h.skipped?.includes(date))continue;const was=(old.logs[date]??0)>=h.target&&!old.skipped?.includes(date);const is=(h.logs[date]??0)>=h.target&&!h.skipped?.includes(date);if(was!==is)credit('habit',h.id,h.title,date,is?1:-1,linkedGoals(after,'habit',h.id));}}
+ if(before.regularActions!==after.regularActions)for(const a of after.regularActions??[]){const old=before.regularActions?.find(x=>x.id===a.id);if(!old)continue;const mode=a.showedUpMode??'each';for(const date of new Set([...Object.keys(old.logs),...Object.keys(a.logs)])){const prev=old.logs[date]??0,next=a.logs[date]??0;if(prev===next)continue;const delta=mode==='day'?Number(next>0)-Number(prev>0):next-prev;if(next<prev){for(const [key,e] of entries){if(e.sourceType!=='regular'||e.sourceId!==a.id||e.date!==date||!active.has(e.goalId)||e.count<=0)continue;const daily=e.dailyCredit??(old.showedUpMode==='day'?Math.min(1,e.count):0);const each=Math.max(0,e.count-daily);const count=Math.max(0,each-(prev-next))+(next>0?daily:0);entries.set(key,{...e,count,dailyCredit:next>0?daily:0});changed=true;}}else if(mode!=='none'&&delta>0){const ids=linkedGoals(after,'regular',a.id);if(mode==='day'){for(const goalId of new Set(ids)){if(!active.has(goalId))continue;const key=`${goalId}:regular:${a.id}:${date}`;const entry=entries.get(key);if(entry?.dailyCredit)continue;entries.set(key,{id:key,goalId,sourceType:'regular',sourceId:a.id,date,count:(entry?.count??0)+1,title:a.title,dailyCredit:1});changed=true;}}else credit('regular',a.id,a.title,date,delta,ids);}}}
+ return changed?{...after,goalAttendance:[...entries.values()]}:after;
+}

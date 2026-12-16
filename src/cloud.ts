@@ -10,8 +10,8 @@ const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&
 const same=(a:unknown,b:unknown)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function merge(b:unknown,l:unknown,r:unknown):unknown{
  if(same(l,b))return r;if(same(r,b)||same(l,r))return l;
- if(Array.isArray(b)&&Array.isArray(l)&&Array.isArray(r)&&[...b,...l,...r].every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
- const ids=new Set([...l,...r].map(x=>x.id));return [...ids].map(id=>merge(b.find(x=>x.id===id),l.find(x=>x.id===id),r.find(x=>x.id===id))).filter(x=>x!==undefined);
+ if((b===undefined||Array.isArray(b))&&Array.isArray(l)&&Array.isArray(r)&&[...(Array.isArray(b)?b:[]),...l,...r].every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
+ const ids=new Set([...l,...r].map(x=>x.id));return [...ids].map(id=>merge((Array.isArray(b)?b:[]).find(x=>x.id===id),l.find(x=>x.id===id),r.find(x=>x.id===id))).filter(x=>x!==undefined);
  }
  if([b,l,r].every(x=>x!==null&&typeof x==='object'&&!Array.isArray(x))){
  const bb=b as Record<string,unknown>,ll=l as Record<string,unknown>,rr=r as Record<string,unknown>;
@@ -64,3 +64,4 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  async function logout(){if(running.current){setStatus('Дождись завершения синхронизации');return}const s=auth.current;auth.current=null;localStorage.removeItem(SESSION);base.current=null;blocked.current=false;setConflict(null);setSession(null);setStatus('');if(s)try{await request('/auth/v1/logout?scope=local','POST',undefined,s.access_token)}catch{}}
  return {session,status,busy,conflict,login,logout,resolve,sync};
 }
+

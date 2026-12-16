@@ -5,7 +5,7 @@ export type Habit={skipped?:string[];icon?:string;traitIds?:string[];xp?:number;
 export type Folder={color?:string;pinned?:boolean;id:string;name:string;expanded:boolean};
 export type TaskList={pinned?:boolean;color?:string;xp?:number;id:string;name:string;folderId:string};
 export type Mode='light'|'dark'|'system';
-export type Goal={status?:'active'|'achieved'|'archived';categoryId?:string;startDate?:string;createdAt?:number;order?:number;progressMode?:'kr'|'weighted';actions?:GoalAction[];completedAt?:number;completionSnapshot?:{progress:number;kr:number;ap:number;showedUp:number};traitIds?:string[];parentId?:string;habitIds?:string[];group?:string;xp?:number;id:string;title:string;description:string;deadline:string;results:{id:string;title:string;target:number;value:number;kind?:'check'|'number';start?:number;unit?:string;completed?:boolean;history?:GoalResultHistory[]}[];taskIds:string[]};
+export type Goal={status?:'active'|'achieved'|'archived';categoryId?:string;startDate?:string;createdAt?:number;order?:number;progressMode?:'kr'|'weighted';actions?:GoalAction[];completedAt?:number;completionSnapshot?:{progress:number;kr:number;ap:number;showedUp:number;completedResults?:number;totalResults?:number;actions?:GoalAction[];tasks?:Task[];habits?:Habit[];regularActions?:RegularAction[]};traitIds?:string[];parentId?:string;habitIds?:string[];group?:string;xp?:number;id:string;title:string;description:string;deadline:string;results:{id:string;title:string;target:number;value:number;kind?:'check'|'number';start?:number;unit?:string;completed?:boolean;history?:GoalResultHistory[]}[];taskIds:string[]};
 export type Note={id:string;title:string;body:string;folderId:string;pinned:boolean;updatedAt:number};
 export type NoteFolder={id:string;name:string;parentId:string};
 export type Character={name:string;photo:string;taskXP:number;habitXP:number;goalXP:number;levelXP:number;traits:{id:string;name:string;color:string;source:'task'|'habit'|'goal'}[]};
@@ -24,7 +24,8 @@ export const PRIORITIES:Priority[]=['MIT','High','Buffer','Urgent',''];
 // Goals 2.0 fields are optional to preserve existing local and cloud records.
 export type GoalCategory={id:string;name:string;order:number;collapsed?:boolean;hidden?:boolean};
 export type GoalResultHistory={id:string;at:number;previous:number;value:number};
-export type GoalAction={id:string;title:string;kind:'check'|'number'|'habit'|'regular';group?:string;deadline?:string;note?:string;completed?:boolean;start?:number;target?:number;value?:number;unit?:string;plannerId?:string};
+export type GoalAction={id:string;title:string;kind:'check'|'number'|'habit'|'regular';group?:string;deadline?:string;note?:string;completed?:boolean;start?:number;target?:number;value?:number;unit?:string;plannerId?:string;habitFrequency?:Habit['frequency'];habitDays?:number[];habitFrequencyTarget?:number;regularPeriod?:RegularAction['period'];regularTarget?:number};
 export type RegularAction={id:string;title:string;category?:string;period:'day'|'week'|'month';target?:number;logs:Record<string,number>;createdAt:number;showedUpMode?:'each'|'day'|'none'};
 export type GoalLink={id:string;goalId:string;sourceType:'list'|'task'|'habit'|'regular';sourceId:string;createdAt:number};
-export type GoalAttendance={id:string;goalId:string;sourceType:'task'|'habit'|'regular';sourceId:string;date:string;count:number};
+export type GoalAttendance={id:string;goalId:string;sourceType:'task'|'habit'|'regular';sourceId:string;date:string;count:number;title?:string;dailyCredit?:number};
+
