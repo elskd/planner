@@ -287,3 +287,6 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
  .regular-panel.regular-stats{width:100%;height:100%;max-height:100dvh;border:0;gap:10px}
  .regular-panel.regular-stats .regular-panel-head{margin-bottom:2px}
 }
+
+/* Past regular-action cells use the same theme fill as the habit calendar. */
+.regular-days .has-log>span{background:var(--accent);color:var(--on-accent)}
