@@ -290,3 +290,8 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 
 /* Past regular-action cells use the same theme fill as the habit calendar. */
 .regular-days .has-log>span{background:var(--accent);color:var(--on-accent)}
+
+/* Today uses the assigned regular-action categories, matching the habit group hierarchy. */
+.regular-today{display:grid;gap:20px}
+.regular-today-group{min-width:0}
+.regular-today-category{font-family:inherit;font-size:13px;font-weight:600;line-height:1.35;color:var(--muted);margin:0 0 2px;overflow-wrap:anywhere}
