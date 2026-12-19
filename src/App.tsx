@@ -5,7 +5,7 @@ import {reconcileActivity,linkedGoals,setSourceGoals,totalAttendance,activeGoal}
 import {useCloud} from './cloud';
 import * as HabitIcons from 'lucide-react';
 import { createPortal,flushSync } from 'react-dom';
-import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useMemo,useRef,useState } from 'react';
+import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import type { FormEvent } from 'react';
 import { Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, Droplets, Sparkles, Flag, Tag, Maximize2, Minimize2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -113,7 +113,7 @@ function CharacterPage({store,onChange}:{store:Store;onChange:(c:Character)=>voi
 export default function App(){
  const [store,setRawStore]=useState<Store>(load);
  const [appearance,setAppearance]=useState<'classic'|'editorial'>(()=>localStorage.getItem('itgirl-interface-style-v1')==='classic'?'classic':'editorial');
- useEffect(()=>{document.documentElement.dataset.appearance=appearance;localStorage.setItem('itgirl-interface-style-v1',appearance)},[appearance]);
+ useLayoutEffect(()=>{document.documentElement.dataset.appearance=appearance;localStorage.setItem('itgirl-interface-style-v1',appearance)},[appearance]);
  const setStore=(change:Store|((s:Store)=>Store))=>setRawStore(s=>reconcileActivity(s,typeof change==='function'?change(s):change));
  const [habitListView,setHabitListView]=useState(()=>localStorage.getItem('itgirl-today-habit-view')==='list');
  useEffect(()=>{localStorage.setItem('itgirl-today-habit-view',habitListView?'list':'cards')},[habitListView]);
@@ -159,7 +159,7 @@ export default function App(){
  const today=localDate();
  const week=useMemo(()=>Array.from({length:7},(_,i)=>dayOffset(weekBase,i)),[weekBase]);
  useEffect(()=>{localStorage.setItem('itgirl-foundation-v1',JSON.stringify(store))},[store]);
- useEffect(()=>{const dark=store.theme==='dark'||(store.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--accent',store.accent);document.documentElement.style.setProperty('--accent-strong',store.accent.toLowerCase()===INITIAL.accent.toLowerCase()?'#C77CA0':CSS.supports('color','hsl(from #F4CEDD h s calc(l - 20))')?'hsl(from var(--accent) h s clamp(40, calc(l - 20), 68))':store.accent);document.documentElement.dataset.density=store.density;document.documentElement.dataset.textsize=store.size},[store.theme,store.accent,store.size,store.density]);
+ useLayoutEffect(()=>{const dark=store.theme==='dark'||(store.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--accent',store.accent);document.documentElement.style.setProperty('--accent-strong',store.accent.toLowerCase()===INITIAL.accent.toLowerCase()?'#C77CA0':CSS.supports('color','hsl(from #F4CEDD h s calc(l - 20))')?'hsl(from var(--accent) h s clamp(40, calc(l - 20), 68))':store.accent);document.documentElement.dataset.density=store.density;document.documentElement.dataset.textsize=store.size},[store.theme,store.accent,store.size,store.density]);
  const patch=(p:Partial<Store>)=>setStore(s=>({...s,...p}));
  const pageHistory=useRef<Page[]>([]);const swipeScreens=useRef<HTMLElement[]>([]);const navigate=(p:Page,back=false)=>{if(!back&&p!==page){pageHistory.current.push(page);const el=document.querySelector<HTMLElement>(".workspace");if(el){swipeScreens.current.push(el.cloneNode(true) as HTMLElement);if(swipeScreens.current.length>20)swipeScreens.current.shift()}}window.history.replaceState(null,'','#'+encodeURIComponent(p));try{localStorage.setItem('itgirl-last-page',p)}catch{}setPage(p);setDrawer(false);setSearch('');setModal(null);setExpanded(false)};
  const taskListName=(t:Task)=>store.lists.find(l=>l.id===t.listId)?.name||store.folders.find(f=>f.id===t.folderId)?.name||(t.listId||t.folderId?'':'Входящие');
@@ -318,7 +318,7 @@ function emptyTask(date=localDate()):Task{return {id:uid(),title:'',date,start:'
 
 function PaneResizer({side}:{side:'left'|'right'}){
  const apply=(x:number)=>{const root=document.documentElement;const left=document.querySelector('.sidebar')?.getBoundingClientRect().width||240;const width=side==='left'?Math.max(180,Math.min(380,x,window.innerWidth-520)):Math.max(0,Math.min(window.innerWidth-left-340,window.innerWidth-x));root.style.setProperty(side==='left'?'--ig-sidebar-width':'--ig-detail-width',width+'px');try{localStorage.setItem('ig-pane-'+side,String(width))}catch{}};
- useEffect(()=>{try{const saved=localStorage.getItem('ig-pane-'+side);if(saved!==null&&Number.isFinite(Number(saved)))document.documentElement.style.setProperty(side==='left'?'--ig-sidebar-width':'--ig-detail-width',Number(saved)+'px')}catch{}},[side]);
+ useLayoutEffect(()=>{try{const saved=localStorage.getItem('ig-pane-'+side);if(saved!==null&&Number.isFinite(Number(saved)))document.documentElement.style.setProperty(side==='left'?'--ig-sidebar-width':'--ig-detail-width',Number(saved)+'px')}catch{}},[side]);
  return <div className={'ig-pane-resizer ig-pane-'+side} role="separator" aria-label={side==='left'?'Ширина меню':'Ширина рабочей области'} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();apply(e.currentTarget.getBoundingClientRect().left+4+(e.key==='ArrowLeft'?-16:16))}}} onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);document.documentElement.classList.add('ig-resizing')}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))apply(e.clientX)}} onLostPointerCapture={()=>document.documentElement.classList.remove('ig-resizing')} onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}/>;
 }
 function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onToggle:(task:Task)=>void;onAdd:(date:string,id:string)=>void;onEdit:(task:Task)=>void;onChange:(fn:(plans:PeriodPlan[])=>PeriodPlan[])=>void}){
