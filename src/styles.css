@@ -309,3 +309,23 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 :root[data-appearance="classic"] .editorial-today .task-list>.add-link,:root[data-appearance="classic"] .editorial-today .habit-list>.add-link{display:none!important}
 
 :root[data-appearance="classic"] .topline{border-bottom:1px solid var(--border)!important}
+
+/* Desktop adjustable pane boundaries */
+.ig-pane-resizer{display:none}
+@media(min-width:761px){
+.app-shell{--ig-effective-sidebar:clamp(180px,var(--ig-sidebar-width,240px),min(380px,calc(100vw - 520px)));--ig-effective-detail:clamp(0px,var(--ig-detail-width,max(320px,36%)),max(0px,calc(100vw - var(--ig-effective-sidebar) - 340px)))}
+.sidebar:not(.mini){width:var(--ig-effective-sidebar)}
+.workspace:not(.wide):not(.calendar-workspace){margin-left:var(--ig-effective-sidebar)}
+.workspace:not(.wide):not(.calendar-workspace)>.topline{left:var(--ig-effective-sidebar)}
+.workspace.calendar-workspace:not(.wide){--calendar-sidebar:var(--ig-effective-sidebar)}
+.split-workspace{grid-template-columns:minmax(0,1fr) var(--ig-effective-detail)}
+.split-workspace main .content-narrow,.split-workspace main .today-layout{max-width:none}
+.detail-placeholder{position:relative;min-width:0}
+.ig-pane-resizer{display:block;position:absolute;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none;z-index:25}
+.ig-pane-left{right:-4px}.ig-pane-right{left:-4px}
+.sidebar.mini .ig-pane-left,.single-workspace .ig-pane-right{display:none}
+.ig-pane-resizer:hover,.ig-pane-resizer:focus-visible{background:color-mix(in srgb,var(--accent) 45%,transparent);outline:none}
+.ig-resizing,.ig-resizing *{cursor:col-resize!important;user-select:none!important;transition:none!important}
+.detail-overlay:not(.expanded):not(.calendar-task-detail){width:clamp(0px,var(--ig-detail-width,max(320px,calc((100vw - var(--ig-effective-sidebar))*.36))),max(0px,calc(100vw - var(--ig-effective-sidebar) - 340px)))}
+.detail-overlay.sidebar-mini:not(.expanded):not(.calendar-task-detail){width:clamp(0px,var(--ig-detail-width,max(320px,calc((100vw - 72px)*.36))),calc(100vw - 72px - 340px))}
+}
