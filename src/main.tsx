@@ -5,18 +5,15 @@ import App from './App';
 import './styles.css';
 import './editorial.css';
 
-async function boot(){
- const html=document.documentElement;
- html.classList.add('ig-booting');
- const root=createRoot(document.getElementById('root')!);
- try {
-  if(document.fonts){
-   const fonts=['400 14px Manrope','500 14px Manrope','600 14px Manrope','700 14px Manrope','500 18px "Inter Tight"','600 18px "Inter Tight"','700 18px "Inter Tight"'];
-   await Promise.race([Promise.allSettled(fonts.map(f=>document.fonts.load(f,'Планирование Today'))),new Promise(resolve=>setTimeout(resolve,900))]);
-  }
- } finally {
-  flushSync(()=>root.render(<React.StrictMode><App/></React.StrictMode>));
-  requestAnimationFrame(()=>requestAnimationFrame(()=>html.classList.remove('ig-booting')));
- }
-}
-void boot();
+const html=document.documentElement;
+const key=()=> 'ig-scroll:'+location.pathname+location.hash;
+const reload=performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload');
+let saved=0;
+try{if(reload)saved=Number(sessionStorage.getItem(key()))||0;}catch{}
+html.classList.add('ig-booting');
+flushSync(()=>createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>));
+window.scrollTo(0,saved);
+html.classList.remove('ig-booting');
+const save=()=>{try{sessionStorage.setItem(key(),String(window.scrollY));}catch{}};
+window.addEventListener('scroll',save,{passive:true});
+window.addEventListener('pagehide',save);
