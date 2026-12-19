@@ -297,8 +297,13 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 .regular-today-category{font-family:inherit;font-size:13px;font-weight:600;line-height:1.35;color:var(--muted);margin:0 0 2px;overflow-wrap:anywhere}
 
 /* Classic appearance: quieter grouping and tangible action buttons. */
-:root[data-appearance="classic"] :is(.task-list,.task-row,.empty-list,.habit-row,.week-grid,.topline){border-top:0!important;border-bottom:0!important}
+:root[data-appearance="classic"] :is(.task-list,.empty-list,.week-grid,.topline){border-top:0!important;border-bottom:0!important}
 :root[data-appearance="classic"] .sidebar-divider{background:transparent;height:0}
 :root[data-appearance="classic"] .add-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;min-height:36px;padding:8px 13px!important;border:0;border-radius:9px;background:var(--surface);color:var(--text);font-size:13px!important;font-weight:500;text-decoration:none!important;box-sizing:border-box}
 :root[data-appearance="classic"] .add-link:hover{background:color-mix(in srgb,var(--accent) 25%,var(--surface));text-decoration:none}
 :root[data-appearance="classic"] .add-link:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+
+/* Preserve complete card outlines; remove duplicate Today actions. */
+:root[data-appearance="classic"] .task-row:not(.mit-card),:root[data-appearance="classic"] .habit-row{border:0!important}
+:root[data-appearance="classic"] .editorial-today .habit-row,:root[data-appearance="classic"] .editorial-today .task-row{border:1px solid var(--border)!important}
+:root[data-appearance="classic"] .editorial-today .task-list>.add-link,:root[data-appearance="classic"] .editorial-today .habit-list>.add-link{display:none!important}
