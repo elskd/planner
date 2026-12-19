@@ -319,15 +319,24 @@ function emptyTask(date=localDate()):Task{return {id:uid(),title:'',date,start:'
 function PeriodPlanning({store,onChange}:{store:Store;onChange:(fn:(plans:PeriodPlan[])=>PeriodPlan[])=>void}){
  const [mode,setMode]=useState<'week'|'month'>('week'),[anchor,setAnchor]=useState(()=>new Date()),[drafts,setDrafts]=useState<Record<string,string>>({});
  const [openPlanInput,setOpenPlanInput]=useState<string|null>(null);
+ const [view,setView]=useState<'day'|'cards'|'board'>(()=>{const v=localStorage.getItem('itgirl-plan-view');return v==='cards'||v==='board'?v:'day'});
+ const [selected,setSelected]=useState(localDate());
+ const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width:740px)').matches);
+ useEffect(()=>{const q=window.matchMedia('(max-width:740px)');const f=()=>setMobile(q.matches);q.addEventListener('change',f);return()=>q.removeEventListener('change',f)},[]);
+ const classic=document.documentElement.dataset.appearance!=='editorial';
+ const layout=mobile?'day':view;
  const start=mode==='week'?monday(anchor):new Date(anchor.getFullYear(),anchor.getMonth(),1);
  const id=mode+':'+localDate(start),plan=store.plans?.find(p=>p.id===id)||{id,focus:'',items:[]};
  const update=(fn:(p:PeriodPlan)=>PeriodPlan)=>onChange(plans=>[...plans.filter(p=>p.id!==id),fn(plans.find(p=>p.id===id)||{id,focus:'',items:[]})]);
  const move=(n:number)=>setAnchor(mode==='week'?dayOffset(start,n*7):new Date(start.getFullYear(),start.getMonth()+n,1));
  const dates=mode==='week'?Array.from({length:7},(_,i)=>localDate(dayOffset(start,i))):[''];
+ const selectedDate=dates.includes(selected)?selected:dates[0];
  const fmt=(d:Date,opts:Intl.DateTimeFormatOptions)=>d.toLocaleDateString('ru-RU',opts);
  const done=plan.items.filter(i=>i.completed).length;
  const add=(date:string)=>{const k=id+date,title=(drafts[k]||'').trim();if(!title)return;update(p=>({...p,items:[...p.items,{id:uid(),title,date,completed:false}]}));setDrafts(d=>({...d,[k]:''}))};
  const change=(item:PlanItem,patch:Partial<PlanItem>)=>update(p=>({...p,items:p.items.map(i=>i.id===item.id?{...i,...patch}:i)}));
+ const percent=plan.items.length?Math.round(done/plan.items.length*100):0;
+ const dayPanel=(date:string,heading?:string)=><section className="pp-new-day" key={date}><div className="pp-day-head"><h3>{heading||(date?fmt(asDate(date),{weekday:'long'}):'Планы на месяц')}</h3>{date&&<span className="pp-muted">{fmt(asDate(date),{day:'numeric',month:'short'})}</span>}<button className="pp-new-plus" aria-label="Добавить пункт" onClick={()=>setOpenPlanInput(id+date)}><Plus size={18}/></button></div><div className="pp-new-items">{plan.items.filter(i=>i.date===date).map(i=><div className="pp-item" key={i.id}><button className={'pp-check'+(i.completed?' checked':'')} aria-label={i.completed?'Отменить выполнение':'Выполнить'} onClick={()=>change(i,{completed:!i.completed})}>{i.completed&&<Check size={12}/>}</button><textarea rows={1} aria-label="Пункт плана" value={i.title} style={{textDecoration:i.completed?'line-through':'none',opacity:i.completed?.55:1}} onChange={e=>change(i,{title:e.target.value})}/><button className="pp-icon" title="Удалить пункт" onClick={()=>update(p=>({...p,items:p.items.filter(x=>x.id!==i.id)}))}><X size={14}/></button></div>)}{!plan.items.some(i=>i.date===date)&&openPlanInput!==id+date&&<span className="pp-muted">Нет планов</span>}</div>{openPlanInput===id+date&&<form className="pp-new-form" onSubmit={e=>{e.preventDefault();if(!(drafts[id+date]||'').trim())return;add(date);setOpenPlanInput(null)}}><input autoFocus placeholder="Название пункта" value={drafts[id+date]||''} onChange={e=>setDrafts(d=>({...d,[id+date]:e.target.value}))}/><button type="submit" aria-label="Сохранить"><Check size={18}/></button><button type="button" aria-label="Отмена" onClick={()=>setOpenPlanInput(null)}><X size={18}/></button></form>}</section>;
  return <div className="period-planning"><style>{`
  .period-planning{display:flex;flex-direction:column;gap:22px;padding-top:20px;min-width:0}
  .period-planning .pp-switch{display:flex;gap:6px;padding:4px;background:var(--surface);border-radius:10px;align-self:flex-start}
@@ -359,12 +368,47 @@ function PeriodPlanning({store,onChange}:{store:Store;onChange:(fn:(plans:Period
  :root[data-appearance="classic"] .pp-day{border-bottom:0;padding:16px;background:var(--card);border-radius:12px;margin-bottom:12px}
  :root[data-appearance="classic"] .pp-classic-add .add-link{margin:4px 0 0!important}
  
+ .pp-new-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ .pp-new-views{display:flex;gap:4px;padding:4px;background:var(--surface);border-radius:10px}
+ .pp-new-views button{padding:8px;border-radius:7px;display:grid;place-items:center}
+ .pp-new-views button.active{background:var(--card);box-shadow:0 1px 3px #0001}
+ .pp-new-summary{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr);gap:12px}
+ .pp-new-summary .pp-focus{background:color-mix(in srgb,var(--accent) 15%,var(--card));border:0;min-width:0}
+ .pp-new-summary .pp-focus textarea{resize:none;min-height:44px}
+ .pp-new-progress{background:var(--surface);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
+ .pp-new-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+ .pp-new-ring strong{width:54px;height:54px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:15px}
+ .pp-new-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+ .pp-new-dates button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 0;background:var(--surface);border-radius:10px;font-size:12px;color:var(--muted)}
+ .pp-new-dates button b{font-size:20px;color:var(--text)}
+ .pp-new-dates button.active{background:var(--text);color:var(--bg)}
+ .pp-new-dates button.active b{color:var(--bg)}
+ .pp-new-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+ .pp-new-day{display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface);border-radius:12px;padding:16px}
+ .pp-new-day h3{font-size:15px;margin:0;text-transform:capitalize;flex:1}
+ .pp-new-plus{display:grid;place-items:center;background:var(--card);border-radius:8px;width:32px;height:32px;flex-shrink:0}
+ .pp-new-items{display:flex;flex-direction:column;gap:8px}
+ .pp-new-day .pp-item{background:var(--card);border-radius:8px;padding:8px;min-width:0;gap:7px}
+ .pp-new-day .pp-item textarea{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;resize:vertical;field-sizing:content;min-height:22px;padding:3px 0}
+ .pp-new-day .pp-item .pp-icon{min-width:22px;width:22px;height:26px}
+ .pp-new-form{display:flex;align-items:center;gap:6px;background:var(--card);padding:8px;border-radius:8px}
+ .pp-new-form input{flex:1;min-width:0;width:100%;border:0;background:transparent;font:inherit;font-size:13px;color:var(--text)}
+ .pp-new-form button{display:grid;place-items:center;width:26px;height:30px}
+ .pp-new-weekend{display:flex;flex-direction:column;gap:8px;background:var(--surface);padding:16px;border-radius:12px;min-width:0}
+ .pp-new-weekend>.pp-new-day{padding:4px 0}
+ .pp-new-board{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:10px;overflow-x:auto;align-items:stretch;padding-bottom:8px}
+ .pp-new-board .pp-new-day{min-height:280px;padding:10px}
+ .pp-new-board .pp-day-head{flex-wrap:wrap}
+ .pp-new-single>.pp-new-day{background:transparent;padding:0}
+ .pp-new-single .pp-item,.pp-new-single .pp-new-plus,.pp-new-single .pp-new-form{background:var(--surface)}
+ @media(max-width:740px){.pp-new-views{display:none}.pp-new-summary{gap:8px}.pp-new-dates{gap:4px}.pp-new-dates button{padding:10px 0}.pp-new-dates button b{font-size:17px}}
  `}</style>
- <div className="pp-switch"><button className={mode==='week'?'active':''} onClick={()=>setMode('week')}>Неделя</button><button className={mode==='month'?'active':''} onClick={()=>setMode('month')}>Месяц</button></div>
+ {classic?<><div className="pp-new-toolbar"><div className="pp-switch"><button className={mode==='week'?'active':''} onClick={()=>setMode('week')}>Неделя</button><button className={mode==='month'?'active':''} onClick={()=>setMode('month')}>Месяц</button></div>{mode==='week'&&<div className="pp-new-views">{(['day','cards','board'] as const).map(v=><button key={v} title={v==='day'?'Один день':v==='cards'?'Карточки':'Доска'} aria-label={v==='day'?'Один день':v==='cards'?'Карточки':'Доска'} className={view===v?'active':''} onClick={()=>{setView(v);localStorage.setItem('itgirl-plan-view',v)}}>{v==='day'?<CalendarDays size={18}/>:v==='cards'?<LayoutGrid size={18}/>:<HabitIcons.Columns3 size={18}/>}</button>)}</div>}</div><div className="pp-nav"><button aria-label="Предыдущий период" onClick={()=>move(-1)}><ChevronLeft size={19}/></button><div style={{textAlign:'center'}}><h2 style={{fontSize:18,margin:0}}>{mode==='week'?fmt(start,{day:'numeric',month:'short'})+' — '+fmt(dayOffset(start,6),{day:'numeric',month:'short'}):fmt(start,{month:'long',year:'numeric'})}</h2><button style={{display:'inline',height:'auto',fontSize:12,color:'var(--muted)'}} onClick={()=>{setAnchor(new Date());setSelected(localDate())}}>Текущий период</button></div><button aria-label="Следующий период" onClick={()=>move(1)}><ChevronRight size={19}/></button></div><div className="pp-new-summary"><div className="pp-focus"><div className="pp-day-head"><span style={{display:'flex',gap:7,alignItems:'center',fontSize:13,fontWeight:600}}><Target size={16}/>Фокус {mode==='week'?'недели':'месяца'}</span></div><textarea aria-label="Фокус" placeholder="Главный результат" value={plan.focus} onChange={e=>update(p=>({...p,focus:e.target.value}))}/></div><div className="pp-new-progress"><div className="pp-new-ring" style={{background:'conic-gradient(var(--accent) '+percent+'%, var(--border) 0)'}}><strong>{percent}%</strong></div><span className="pp-muted">{done} из {plan.items.length} пунктов</span></div></div>{mode==='month'?<div className="pp-new-single">{dayPanel('')}</div>:layout==='day'?<><div className="pp-new-dates">{dates.map(date=><button key={date} className={selectedDate===date?'active':''} onClick={()=>setSelected(date)}>{fmt(asDate(date),{weekday:'short'})}<b>{asDate(date).getDate()}</b></button>)}</div><div className="pp-new-single">{dayPanel(selectedDate,fmt(asDate(selectedDate),{weekday:'long',day:'numeric',month:'long'}))}</div></>:layout==='cards'?<div className="pp-new-grid">{dayPanel(dates[0])}{dayPanel(dates[3])}{dayPanel(dates[1])}{dayPanel(dates[4])}{dayPanel(dates[2])}<div className="pp-new-weekend"><strong>Выходные</strong>{dayPanel(dates[5])}{dayPanel(dates[6])}</div></div>:<div className="pp-new-board">{dates.map(date=>dayPanel(date,fmt(asDate(date),{weekday:'short'})))}</div>}</>:<> <div className="pp-switch"><button className={mode==='week'?'active':''} onClick={()=>setMode('week')}>Неделя</button><button className={mode==='month'?'active':''} onClick={()=>setMode('month')}>Месяц</button></div>
  <div className="pp-nav"><button aria-label="Предыдущий период" onClick={()=>move(-1)}><ChevronLeft size={19}/></button><div style={{textAlign:'center'}}><h2 style={{fontSize:18,margin:0,textTransform:'capitalize'}}>{mode==='week'?fmt(start,{day:'numeric',month:'short'})+' — '+fmt(dayOffset(start,6),{day:'numeric',month:'short',year:'numeric'}):fmt(start,{month:'long',year:'numeric'})}</h2><button style={{display:'inline',height:'auto',fontSize:12,color:'var(--muted)',padding:4}} onClick={()=>setAnchor(new Date())}>Текущий период</button></div><button aria-label="Следующий период" onClick={()=>move(1)}><ChevronRight size={19}/></button></div>
  {plan.focus!==''?<div className="pp-focus"><div className="pp-day-head"><span style={{display:'flex',alignItems:'center',gap:9,fontWeight:600}}><Target size={17}/>Фокус {mode==='week'?'недели':'месяца'}</span><button className="pp-icon" title="Убрать фокус" onClick={()=>update(p=>({...p,focus:''}))}><X size={16}/></button></div><textarea aria-label="Фокус" value={plan.focus} onChange={e=>update(p=>({...p,focus:e.target.value}))}/></div>:<button className="add-link" onClick={()=>update(p=>({...p,focus:' '}))}><Target size={16}/>Добавить фокус {mode==='week'?'недели':'месяца'}</button>}
  <div style={{display:'flex',flexDirection:'column',gap:8}}><div className="pp-day-head"><span className="pp-muted">Выполнено</span><strong style={{fontSize:13}}>{done} / {plan.items.length}</strong></div><div className="pp-progress"><div style={{width:(plan.items.length?done/plan.items.length*100:0)+'%'}}/></div></div>
  <div>{dates.map(date=><section className="pp-day" key={date}><div className="pp-day-head"><h3 style={{fontSize:15,margin:0,textTransform:'capitalize'}}>{date?fmt(asDate(date),{weekday:'long'}):'Планы на месяц'}</h3>{date&&<span className="pp-muted">{fmt(asDate(date),{day:'numeric',month:'short'})}</span>}</div>{plan.items.filter(i=>i.date===date).map(i=><div className="pp-item" key={i.id}><button className={'pp-check'+(i.completed?' checked':'')} aria-label={i.completed?'Отменить выполнение':'Выполнить'} onClick={()=>change(i,{completed:!i.completed})}>{i.completed&&<Check size={12}/>}</button><input aria-label="Пункт плана" value={i.title} style={{textDecoration:i.completed?'line-through':'none',opacity:i.completed?.55:1}} onChange={e=>change(i,{title:e.target.value})}/><button className="pp-icon" title="Удалить пункт" onClick={()=>update(p=>({...p,items:p.items.filter(x=>x.id!==i.id)}))}><X size={15}/></button></div>)}<div className="pp-classic-add"><button type="button" className="add-link" onClick={()=>setOpenPlanInput(id+date)}><Plus size={15}/>Добавить пункт</button></div><form className={"pp-add"+(openPlanInput===id+date?" pp-add-open":"")} onSubmit={e=>{e.preventDefault();if(!(drafts[id+date]||'').trim())return;add(date);setOpenPlanInput(null)}}><input placeholder="Добавить пункт плана" aria-label="Название пункта плана" ref={el=>{if(el&&openPlanInput===id+date&&document.documentElement.dataset.appearance==='classic'&&document.activeElement!==el)el.focus()}} value={drafts[id+date]||''} onChange={e=>setDrafts(d=>({...d,[id+date]:e.target.value}))}/><button type="submit" className="pp-icon" aria-label="Добавить пункт"><Plus size={17}/></button><button type="button" className="pp-cancel" aria-label="Отмена" onClick={()=>setOpenPlanInput(null)}><X size={16}/></button></form></section>)}</div>
+ </>}
  </div>
 }
 
