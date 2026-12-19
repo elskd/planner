@@ -419,7 +419,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  .pp-new-weekend>.pp-new-day{border:0;padding:8px 0}
  .pp-new-board .pp-new-day{padding:16px}
  .pp-new-single>.pp-new-day{border:0}
- .pp-new-plus{background:var(--surface)}
+ .pp-new-plus{background:var(--surface);color:var(--muted)}
  .pp-new-items .task-row{border:0!important;padding:4px 0!important}
  .pp-new-items .task-meta{display:block}.pp-new-items .priority{display:inline-flex}
  .pp-compact-period{display:flex;align-items:center;gap:8px;margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:4px 6px}
