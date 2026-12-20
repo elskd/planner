@@ -194,11 +194,11 @@ function NewPlannerSection({kind,onTasks}:{onTasks?:()=>void;kind:'projects'|'ch
 .project-view-switch button{display:grid;place-items:center;width:34px;height:30px;border-radius:5px;color:var(--muted)}
 .project-view-switch button.active{color:var(--accent-strong);background:var(--surface)}
 .project-view-cards .project-cover,.project-view-compact .project-cover{display:none}
-.project-view-compact{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.project-view-compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .project-view-compact .project-body{padding:12px;gap:8px}
 .project-view-compact .project-title{font-size:14px}
 .project-view-compact .project-tag{border:0;padding:0}
-.project-view-compact .project-meta{justify-content:space-between}
+.project-view-compact .project-meta{justify-content:space-between}.project-view-compact .project-status{color:var(--accent-strong)}.project-view-compact .project-status:before{display:none}.project-view-compact .project-body{gap:12px;padding:14px}.project-view-compact .project-title{font-weight:500}.project-card{align-self:stretch}.project-next{min-height:64px;box-sizing:border-box}
 .project-compact-progress{display:flex;align-items:center;gap:8px}.project-compact-progress .project-track{flex:1}
 .project-view-compact .project-add{border:0;padding:4px}
 
