@@ -454,7 +454,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  .pp-new-summary{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
  .pp-new-summary .pp-focus,.pp-new-summary .pp-new-progress{padding:16px;gap:12px;justify-content:center;align-items:stretch;width:auto;white-space:normal}
  .pp-new-summary .pp-focus,.pp-new-summary .pp-new-progress{justify-content:flex-start}.pp-summary-label{font-size:12px;color:var(--muted);font-weight:500}
- .pp-new-summary .pp-focus-line{align-items:center;gap:12px}
+ .pp-new-summary .pp-focus-line{align-items:center;gap:12px;margin-block:auto}.pp-new-summary .pp-focus{padding-bottom:0}
  .pp-focus-ring-button{display:grid;place-items:center;flex-shrink:0;padding:0;width:44px;height:44px;background:transparent}
  .pp-focus-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
  .pp-new-summary .pp-focus-copy textarea{font-size:14px;font-weight:400;line-height:20px;min-height:20px}
