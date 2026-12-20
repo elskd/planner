@@ -343,9 +343,6 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  const [mode,setMode]=useState<'week'|'month'>('week'),[anchor,setAnchor]=useState(()=>new Date()),[drafts,setDrafts]=useState<Record<string,string>>({});
  const [openPlanInput,setOpenPlanInput]=useState<string|null>(null);
  const [view,setView]=useState<'cards'|'board'>(()=>{const v=localStorage.getItem('itgirl-plan-view');return v==='board'?'board':'cards'});
- const [selected,setSelected]=useState(localDate());
- const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width:740px)').matches);
- useEffect(()=>{const q=window.matchMedia('(max-width:740px)');const f=()=>setMobile(q.matches);q.addEventListener('change',f);return()=>q.removeEventListener('change',f)},[]);
  const classic=document.documentElement.dataset.appearance!=='editorial';
  const layout=view;
  const start=mode==='week'?monday(anchor):new Date(anchor.getFullYear(),anchor.getMonth(),1);
@@ -353,7 +350,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  const update=(fn:(p:PeriodPlan)=>PeriodPlan)=>onChange(plans=>[...plans.filter(p=>p.id!==id),fn(plans.find(p=>p.id===id)||{id,focus:'',items:[]})]);
  const move=(n:number)=>setAnchor(mode==='week'?dayOffset(start,n*7):new Date(start.getFullYear(),start.getMonth()+n,1));
  const dates=mode==='week'?Array.from({length:7},(_,i)=>localDate(dayOffset(start,i))):[''];
- const selectedDate=dates.includes(selected)?selected:dates[0];
+
  const fmt=(d:Date,opts:Intl.DateTimeFormatOptions)=>d.toLocaleDateString('ru-RU',opts);
  const done=plan.items.filter(i=>i.completed).length;
  const add=(date:string)=>{const k=id+date,title=(drafts[k]||'').trim();if(!title)return;update(p=>({...p,items:[...p.items,{id:uid(),title,date,completed:false}]}));setDrafts(d=>({...d,[k]:''}))};
