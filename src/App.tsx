@@ -170,7 +170,7 @@ function NewPlannerSection({kind,onTasks}:{onTasks?:()=>void;kind:'projects'|'ch
  const update=(id:string,p:Partial<Entry>)=>setEntries(v=>v.map(x=>x.id===id?{...x,...p}:x));
  const labels={projects:'проект',challenges:'челлендж',year:'12-недельный цикл',her:'правило'};
  if(kind==='projects')return <div className="task-workspace"><style>{TASK_WORKSPACE_CSS}</style><style>{`
-.project-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;padding-top:0}
+.project-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;padding-top:0}
 .project-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
 .project-cover{aspect-ratio:1.9;display:grid;place-items:center;background:var(--surface);overflow:hidden;color:var(--muted)}
 .project-cover img{width:100%;height:100%;object-fit:cover}
@@ -181,7 +181,7 @@ function NewPlannerSection({kind,onTasks}:{onTasks?:()=>void;kind:'projects'|'ch
 .project-tag{border:1px solid var(--border);border-radius:20px;padding:3px 9px}
 .project-status{display:flex;align-items:center;gap:5px}.project-status:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-strong)}
 .project-description{font-size:13px;color:var(--muted);line-height:1.5;margin:0;overflow-wrap:anywhere}
-.project-progress{display:grid;gap:7px;font-size:12px;color:var(--muted)}
+.project-progress{margin-top:auto;display:grid;gap:7px;font-size:12px;color:var(--muted)}
 .project-progress strong{color:var(--text);font-weight:600}
 .project-track{height:5px;background:var(--surface);border-radius:9px;overflow:hidden}.project-track>div{height:100%;background:var(--accent-strong);border-radius:9px}
 .project-add{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:12px;white-space:nowrap}
