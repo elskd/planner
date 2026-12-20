@@ -331,7 +331,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  const classic=document.documentElement.dataset.appearance!=='editorial';
  const layout=mobile?'day':view;
  const start=mode==='week'?monday(anchor):new Date(anchor.getFullYear(),anchor.getMonth(),1);
- const id=mode+':'+localDate(start),plan=store.plans?.find(p=>p.id===id)||{id,focus:'',items:[]};
+ const id=mode+':'+localDate(start),plan:PeriodPlan=store.plans?.find(p=>p.id===id)||{id,focus:'',items:[],focusCompleted:false};
  const update=(fn:(p:PeriodPlan)=>PeriodPlan)=>onChange(plans=>[...plans.filter(p=>p.id!==id),fn(plans.find(p=>p.id===id)||{id,focus:'',items:[]})]);
  const move=(n:number)=>setAnchor(mode==='week'?dayOffset(start,n*7):new Date(start.getFullYear(),start.getMonth()+n,1));
  const dates=mode==='week'?Array.from({length:7},(_,i)=>localDate(dayOffset(start,i))):[''];
