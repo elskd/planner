@@ -429,8 +429,8 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  .pp-new-plus{background:var(--surface);color:var(--muted)}
  .pp-new-items .task-row{border:0!important;padding:4px 0!important}
  .pp-new-items .task-meta{display:block}.pp-new-items .priority{display:inline-flex}
- .pp-compact-period{display:flex;align-items:center;gap:8px;margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:4px 6px}
- .pp-compact-period button{display:grid;place-items:center;width:26px;height:28px}
+ .pp-compact-period{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center;justify-items:center;gap:8px;margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:4px 8px;box-sizing:border-box}.pp-compact-period h2{font-weight:600;line-height:20px;white-space:nowrap;text-align:center}
+ .pp-compact-period button{display:grid;place-items:center;width:26px;height:28px;padding:0;margin:0;line-height:1}.pp-compact-period button svg{display:block}
  .pp-focus-line{display:flex;align-items:center;gap:8px}
  .pp-focus-line textarea{flex:1;min-width:0}
  .pp-focus-progress{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0}
