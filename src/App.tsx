@@ -401,7 +401,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  .pp-new-views{display:flex;gap:4px;padding:4px;background:var(--surface);border-radius:10px}
  .pp-new-views button{padding:8px;border-radius:7px;display:grid;place-items:center}
  .pp-new-views button.active{background:var(--card);box-shadow:0 1px 3px #0001}
- .pp-new-summary{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px}
+ .pp-new-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
  .pp-new-summary .pp-focus{background:var(--card);border:1px solid var(--border);min-width:0}
  .pp-new-summary .pp-focus textarea{resize:none;min-height:44px}
  .pp-new-progress{background:var(--surface);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
