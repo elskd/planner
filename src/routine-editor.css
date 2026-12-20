@@ -1,44 +1,43 @@
-.routine-backdrop{z-index:60;padding:16px;overflow:hidden}
-.routine-dialog{width:min(430px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:20px;box-sizing:border-box;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);font-family:inherit;font-size:15px;line-height:1.35;display:flex;flex-direction:column;gap:0;animation:ig-dialog-enter 220ms cubic-bezier(.22,.75,.25,1) both}
-.routine-dialog button,.routine-dialog input{font-family:inherit;font-size:15px;line-height:1.3;letter-spacing:normal;color:inherit;box-shadow:none}
-.routine-dialog button{padding:0;border:0;background:transparent}
-.routine-dialog button:focus-visible,.routine-dialog input:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-.routine-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
-.routine-heading h2{margin:0;font-family:var(--heading);font-size:30px;font-weight:650;line-height:1.25;letter-spacing:-.4px}
-.routine-dialog .routine-close{display:grid;place-items:center;width:22px;height:26px;flex-shrink:0;color:var(--muted)}
-.routine-name-row{display:flex;align-items:center;gap:12px;margin-bottom:17px}
-.routine-dialog .routine-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 46%,var(--card));color:var(--accent-strong);flex-shrink:0}
-.routine-dialog .routine-label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:400;color:var(--muted);min-width:0;flex:1}
-.routine-dialog .routine-label input{height:42px;width:100%;margin:0;padding:0 12px;border:1px solid var(--border);background:var(--card);border-radius:8px;color:var(--text);min-width:0}
-.routine-list-field{margin-bottom:20px}
-.routine-list-field>.routine-label{margin-bottom:4px}
-.routine-dialog .routine-list-trigger{width:100%;height:52px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid var(--border);border-radius:8px;text-align:left;background:var(--card)}
+/* The standard task/project dialog shell and controls, scoped to routines.
+   Shared global .dialog, .dialog-top, .form-footer, .primary and .secondary
+   provide the surface, border, radius, typography, theme and animation. */
+.routine-backdrop{z-index:60}
+.dialog.routine-dialog{width:min(460px,calc(100vw - 32px));padding:24px;box-sizing:border-box;max-height:calc(100dvh - 40px);overflow-y:auto;display:flex;flex-direction:column;gap:0;font-size:14px}
+.dialog.routine-dialog .dialog-top{margin-bottom:20px;align-items:center}
+.dialog.routine-dialog .dialog-top h2{font-size:23px;line-height:1.2;margin:0;font-weight:600}
+.routine-name-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.routine-dialog .routine-label,.routine-section-title{display:flex;font-size:13px;font-weight:500;line-height:normal;color:var(--text);min-width:0}
+.routine-dialog .routine-label{flex-direction:column;gap:8px;margin:0;flex:1}
+.routine-dialog .routine-label input{height:44px;min-height:44px;width:100%;margin:0;padding:10px 12px;border:1px solid var(--border);background:var(--bg);border-radius:8px;color:var(--text);font-size:14px;font-weight:400;min-width:0}
+.routine-dialog .routine-icon{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 58%,var(--card));color:var(--accent-strong);flex-shrink:0}
+.routine-list-field{margin-bottom:16px}
+.routine-list-field>.routine-label{margin-bottom:8px}
+.routine-dialog .routine-list-trigger{width:100%;height:44px;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--border);border-radius:8px;text-align:left;background:var(--bg);font-size:13px;font-weight:400;box-shadow:none}
 .routine-list-trigger span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.routine-list-trigger svg{color:var(--muted);flex-shrink:0}
+.routine-list-trigger svg{flex-shrink:0}
+.routine-list-trigger svg:first-child{color:var(--muted)}
 .routine-repeat{margin-bottom:16px}
-.routine-section-title{display:flex;align-items:center;gap:8px;line-height:1.35;margin-bottom:10px}
-.routine-section-title strong{font-weight:550}
+.routine-section-title{align-items:center;gap:6px;margin-bottom:8px}
+.routine-section-title strong{font-weight:500}
 .routine-section-title span{color:var(--muted);font-weight:400}
 .routine-repeat .routine-section-title{justify-content:space-between}
-.routine-repeat .routine-section-title span{text-align:right;font-size:15px}
+.routine-repeat .routine-section-title span{text-align:right;font-size:13px}
 .routine-week{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.routine-dialog .routine-week button{width:36px;height:36px;max-width:calc((100% - 24px)/7);aspect-ratio:1;flex-shrink:0;border-radius:50%;background:var(--surface);color:var(--muted)}
-.routine-dialog .routine-week button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 46%,var(--card));color:color-mix(in srgb,var(--accent-strong) 78%,var(--text))}
-.routine-actions{margin-top:0}
-.routine-actions .routine-section-title{margin-bottom:8px}
-.routine-action-box{border:1px solid var(--border);border-radius:12px;padding:0 4px;overflow:hidden}
-.routine-action-row{height:62px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border)}
+.routine-dialog .routine-week button{width:34px;height:34px;max-width:calc((100% - 24px)/7);padding:0;display:grid;place-items:center;aspect-ratio:1;flex-shrink:0;border-radius:50%;background:var(--surface);color:var(--muted);font-size:13px;font-weight:400}
+.routine-dialog .routine-week button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.routine-action-box{border:1px solid var(--border);border-radius:8px;padding:0 8px;overflow:hidden}
+.routine-action-row{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 4px;border-bottom:1px solid var(--border)}
 .routine-action-row.dragging{background:var(--surface)}
-.routine-dialog .routine-action-row input{border:0!important;outline-offset:0;min-width:0;flex:1;height:100%;background:transparent!important;padding:0;margin:0;border-radius:0;color:var(--text)}
-.routine-dialog .routine-grip{display:grid;place-items:center;flex-shrink:0;width:14px;height:34px;color:color-mix(in srgb,var(--muted) 55%,var(--card));cursor:grab;touch-action:none}
+.routine-dialog .routine-action-row input{border:0!important;outline-offset:0;min-width:0;flex:1;height:44px;min-height:44px;background:transparent!important;padding:0;margin:0;border-radius:0;color:var(--text);font-size:14px;font-weight:400;box-shadow:none}
+.routine-dialog .routine-grip{display:grid;place-items:center;padding:0;flex-shrink:0;width:16px;height:34px;color:var(--muted);cursor:grab;touch-action:none}
 .routine-grip:active{cursor:grabbing}
-.routine-dialog .routine-remove{display:grid;place-items:center;flex-shrink:0;width:20px;height:32px;color:var(--muted)}
-.routine-dialog .routine-add{display:flex;align-items:center;gap:10px;height:58px;padding:0 13px;width:100%;color:var(--accent-strong);text-align:left}
-.routine-footer{display:flex;gap:8px;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
-.routine-dialog .routine-cancel,.routine-dialog .routine-save{height:42px;border-radius:8px;flex:1;min-width:0;font-weight:550}
-.routine-dialog .routine-cancel{border:1px solid var(--border);background:var(--surface)}
-.routine-dialog .routine-save{background:var(--accent);color:var(--on-accent)}
-.routine-dialog .routine-delete{width:28px;display:grid;place-items:center;color:var(--muted)}
+.routine-dialog .routine-remove{display:grid;place-items:center;padding:0;flex-shrink:0;width:20px;height:32px;color:var(--muted)}
+.routine-dialog .routine-add{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;width:100%;color:var(--accent-strong);text-align:left;font-size:14px;font-weight:400}
+.routine-dialog .routine-footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--border);padding-top:16px;margin:16px 0 0}
+.routine-dialog .routine-footer:has(.routine-delete){grid-template-columns:44px 1fr 1fr}
+.routine-dialog .routine-footer>button{width:100%;height:44px;min-height:44px;margin:0;justify-content:center;font-size:14px;border-radius:8px}
+.routine-dialog .routine-footer .primary{font-weight:600}
+.routine-dialog .routine-delete{display:grid;place-items:center;color:var(--muted)}
 .routine-menu-wrap{position:relative;min-width:0}
 .routine-icon-wrap{flex-shrink:0}
 .routine-dialog .routine-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:20;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #0002;padding:10px;min-width:190px;display:grid;gap:4px}
@@ -49,7 +48,6 @@
 .routine-menu button svg{color:var(--muted);flex-shrink:0}
 .routine-menu button.selected svg:last-child{color:var(--accent-strong)}
 .routine-dialog .routine-menu button.selected,.routine-dialog .routine-menu button:hover{background:var(--surface)}
-@media(max-width:480px){.routine-backdrop{padding:12px}.routine-dialog{max-height:calc(100dvh - 24px);padding:18px}.routine-heading h2{font-size:27px}.routine-name-row{gap:10px}.routine-repeat .routine-section-title span{font-size:13px}.routine-week button{font-size:14px}.routine-action-row{padding:0 8px;gap:6px}}
-@media(prefers-reduced-motion:reduce){.routine-dialog{animation:none}}
 .routine-menu-wrap:has(>.routine-menu):after{content:'';position:absolute;top:100%;left:0;right:0;height:6px;z-index:19}
 .routine-icon-wrap:has(>.routine-menu):after{right:auto;width:190px}
+@media(max-width:760px){.dialog.routine-dialog{padding:20px}.routine-dialog .routine-label input,.routine-dialog .routine-action-row input{font-size:16px}}

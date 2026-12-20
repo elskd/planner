@@ -34,11 +34,11 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
  const closeOnLeave=(e:React.PointerEvent)=>{if(e.pointerType==='mouse')setMenu(null)};
  const endDrag=()=>{dragId.current=null;setDragging(null)};
  return createPortal(<div className="modal-backdrop routine-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-   <form ref={container} className="routine-dialog" role="dialog" aria-modal="true" aria-labelledby="routine-heading" onPointerMove={e=>{const from=dragId.current;if(!from)return;const next=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-routine-action]')?.dataset.routineAction;if(next&&next!==from)move(from,next)}} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onSubmit={e=>{e.preventDefault();if(!draft.title.trim())return;onSave({...draft,title:draft.title.trim(),listId:selectedList?.id,items:draft.items.filter(i=>i.title.trim()).map(i=>({...i,title:i.title.trim()}))})}}>
-     <div className="routine-heading"><h2 id="routine-heading">{isExisting?'Редактировать рутину':'Новая рутина'}</h2><button type="button" className="routine-close" aria-label="Закрыть" onClick={onClose}><X size={15}/></button></div>
+   <form ref={container} className="dialog routine-dialog" role="dialog" aria-modal="true" aria-labelledby="routine-heading" onPointerMove={e=>{const from=dragId.current;if(!from)return;const next=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-routine-action]')?.dataset.routineAction;if(next&&next!==from)move(from,next)}} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onSubmit={e=>{e.preventDefault();if(!draft.title.trim())return;onSave({...draft,title:draft.title.trim(),listId:selectedList?.id,items:draft.items.filter(i=>i.title.trim()).map(i=>({...i,title:i.title.trim()}))})}}>
+     <div className="dialog-top routine-heading"><h2 id="routine-heading">{isExisting?'Редактировать рутину':'Новая рутина'}</h2><button type="button" className="routine-close" aria-label="Закрыть" onClick={onClose}><X size={19}/></button></div>
      <div className="routine-name-row">
        <div className="routine-menu-wrap routine-icon-wrap" onPointerLeave={closeOnLeave}>
-         <button type="button" className="routine-icon" aria-label="Выбрать иконку" aria-expanded={menu==='icon'} onClick={()=>setMenu(m=>m==='icon'?null:'icon')}><Icon size={30} strokeWidth={2}/></button>
+         <button type="button" className="routine-icon" aria-label="Выбрать иконку" aria-expanded={menu==='icon'} onClick={()=>setMenu(m=>m==='icon'?null:'icon')}><Icon size={24} strokeWidth={1.8}/></button>
          {menu==='icon'&&<div className="routine-menu" role="group" aria-label="Иконки рутины">{([{id:'morning',label:'Утро',Icon:Sunrise},{id:'night',label:'Вечер',Icon:Moon}] as const).map(option=><button type="button" key={option.id} className={draft.icon===option.id?'selected':''} onClick={()=>{set({icon:option.id});setMenu(null)}}><option.Icon size={16}/><span>{option.label}</span>{draft.icon===option.id&&<Check size={16}/>}</button>)}</div>}
        </div>
        <label className="routine-label" htmlFor={nameId}>Название<input id={nameId} required value={draft.title} placeholder="Название рутины" onChange={e=>set({title:e.target.value})}/></label>
@@ -46,7 +46,7 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
      <div className="routine-list-field">
        <span className="routine-label">Список</span>
        <div className="routine-menu-wrap" onPointerLeave={closeOnLeave}>
-         <button type="button" className="routine-list-trigger" aria-label="Список" aria-expanded={menu==='list'} onClick={()=>setMenu(m=>m==='list'?null:'list')}><List size={15}/><span>{selectedList?.name||'Без списка'}</span><ChevronDown size={16}/></button>
+         <button type="button" className="routine-list-trigger" aria-label="Список" aria-expanded={menu==='list'} onClick={()=>setMenu(m=>m==='list'?null:'list')}><List size={15}/><span>{selectedList?.name||'Без списка'}</span><ChevronDown size={14}/></button>
          {menu==='list'&&<div className="routine-menu routine-list-menu" role="group" aria-label="Выбор списка"><button type="button" className={!selectedList?'selected':''} onClick={()=>{set({listId:undefined});setMenu(null)}}><List size={16}/><span>Без списка</span>{!selectedList&&<Check size={16}/>}</button>{lists.map(l=><button type="button" key={l.id} className={draft.listId===l.id?'selected':''} onClick={()=>{set({listId:l.id});setMenu(null)}}><List size={16}/><span>{l.name}</span>{draft.listId===l.id&&<Check size={16}/>}</button>)}</div>}
        </div>
      </div>
@@ -65,7 +65,7 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
          <button className="routine-add" type="button" onClick={add}><Plus size={15}/>Добавить действие</button>
        </div>
      </section>
-     <div className="routine-footer">{isExisting&&<button type="button" className="routine-delete" aria-label="Удалить рутину" onClick={()=>{if(confirm('Удалить рутину?'))onDelete()}}><Trash2 size={17}/></button>}<button type="button" className="routine-cancel" onClick={onClose}>Отмена</button><button type="submit" className="routine-save">Сохранить</button></div>
+     <div className="form-footer routine-footer">{isExisting&&<button type="button" className="routine-delete" aria-label="Удалить рутину" onClick={()=>{if(confirm('Удалить рутину?'))onDelete()}}><Trash2 size={17}/></button>}<button type="button" className="secondary routine-cancel" onClick={onClose}>Отмена</button><button type="submit" className="primary routine-save">Сохранить</button></div>
    </form>
  </div>,document.body)
 }
