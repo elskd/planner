@@ -212,8 +212,8 @@ html body label:focus-within:has(input,textarea,select){outline:none!important;b
 
 /* Mobile navigation spacing: retain breathing room and safe-area clearance. */
 @media(max-width:760px){
-.workspace:not(.calendar-workspace){padding-top:60px}
-.workspace.calendar-workspace{grid-template-rows:60px minmax(0,1fr)}
+.workspace:not(.calendar-workspace){padding-top:var(--section-header-height)}
+.workspace.calendar-workspace{grid-template-rows:var(--section-header-height) minmax(0,1fr)}
 
 }
 
@@ -333,3 +333,12 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 /* Shared top spacing for all current and future section headings. */
 :root{--section-heading-top:28px}
 .workspace .page-heading{padding-top:var(--section-heading-top)!important}
+
+/* One header geometry across routes; sticky daily header stays in normal flow. */
+:root{--section-header-height:72px}
+.workspace:not(.calendar-workspace){padding-top:var(--section-header-height)}
+.workspace.calendar-workspace{grid-template-rows:var(--section-header-height) minmax(0,1fr)}
+.workspace>.topline{height:var(--section-header-height)!important;min-height:var(--section-header-height)!important;box-sizing:border-box}
+.workspace>:is(.single-workspace,.split-workspace)>main{padding-top:0;margin-top:0}
+.workspace .page-heading>h1{margin-top:0!important}
+@media(max-width:760px){:root{--section-header-height:65px}.workspace.daily-workspace:not(.calendar-workspace){padding-top:0}}
