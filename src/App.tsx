@@ -188,7 +188,7 @@ export default function App(){
  const [settingsDetail,setSettingsDetail]=useState<string|null>(null);
  const [search,setSearch]=useState('');
  const [searchOpen,setSearchOpen]=useState(false);
- const [showDone,setShowDone]=useState(true);
+ const [showDone]=useState(true);
  const [sort,setSort]=useState<'priority'|'time'|'manual'>('priority');
  useEffect(()=>{const prevent=(e:MouseEvent)=>e.preventDefault();document.addEventListener('contextmenu',prevent);return ()=>document.removeEventListener('contextmenu',prevent)},[]);
  useEffect(()=>{setPalettePos(null)},[modal]);
