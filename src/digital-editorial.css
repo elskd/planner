@@ -35,3 +35,25 @@ html[data-appearance="digital"] .daily-metric>.daily-segments,html[data-appearan
 html[data-appearance="digital"] .daily-metric-value strong{font-weight:600!important;letter-spacing:-.05em}
 html[data-appearance="digital"] .daily-metric-value strong span{color:inherit!important}
 @media(max-width:760px){html[data-appearance="digital"] .editorial-progress .daily-progress-number{font-size:36px!important}html[data-appearance="digital"] .digital-subtitle{font-size:25px}}
+
+
+/* Current goal structure, with Digital Editorial visual tokens. */
+html[data-appearance="digital"] .goal-card-row{padding:0!important;min-width:0}
+html[data-appearance="digital"] .goal-card-row>button{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px!important;padding:16px!important;overflow:hidden;border-radius:7px!important}
+html[data-appearance="digital"] .goal-card-row>button>span:not(.trial-card-progress){width:100%}
+html[data-appearance="digital"] .goal-card-row>button>span.goal-ring-svg{display:none}
+html[data-appearance="digital"] .goal-card-row>.goal-menu-wrap{right:8px;top:8px}
+html[data-appearance="digital"] .goal-focus,html[data-appearance="digital"] .trial-focus-metrics{background:var(--card);border:1px solid var(--border)!important;border-radius:7px!important;padding:20px!important}
+html[data-appearance="digital"] .goal-focus-progress{font-family:var(--heading);font-weight:600;letter-spacing:-.05em}
+html[data-appearance="digital"] .goal-tabs button[aria-selected="true"]{background:#f8d2e3!important;color:#151515!important;border-radius:6px 6px 0 0!important}
+html[data-appearance="digital"] .goal-view,html[data-appearance="digital"] .goal-edit-form{background:var(--card);border-radius:7px}
+@media(min-width:761px){
+html[data-appearance="digital"] .goals-overview{max-width:1180px!important;margin:0!important}
+html[data-appearance="digital"] .workspace:has(.goals-overview) main{max-width:none}
+html[data-appearance="digital"] .trial-focus-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+html[data-appearance="digital"] .trial-goal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-appearance="digital"] .trial-search-label,html[data-appearance="digital"] .trial-create-label{display:inline}
+html[data-appearance="digital"] .top-right>button{display:flex;align-items:center;gap:8px}
+}
+@media(max-width:760px){html[data-appearance="digital"] .trial-focus-grid{grid-template-columns:1fr}html[data-appearance="digital"] .trial-goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){html[data-appearance="digital"] .trial-goal-grid{grid-template-columns:1fr}}
