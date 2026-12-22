@@ -358,3 +358,7 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 :root[data-appearance="classic"] .calendar-readable-grid>div{border-top:0!important}
 :root[data-appearance="classic"] .calendar-readable-grid>div:has(>div>button[style*="margin-bottom"])>div:nth-last-child(-n+7){border-bottom:0!important}
 :root[data-appearance="classic"] .calendar-readable-grid>div:has(>div>button[style*="margin-bottom"])>div:nth-child(7n){border-right:0!important}
+
+/* Subtle paper dots on classic light workspace only. */
+:root[data-appearance="classic"]:not([data-theme="dark"]) .workspace,
+:root[data-appearance="classic"]:not([data-theme="dark"]) .calendar-workspace :is(.single-workspace,main){background-image:radial-gradient(circle at center, color-mix(in srgb,var(--muted) 12%,transparent) .65px,transparent .8px)!important;background-size:17px 17px}
