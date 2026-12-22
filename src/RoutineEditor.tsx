@@ -1,3 +1,4 @@
+import {FormInput, ActionButton, FormFooter} from './ui';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Check,ChevronDown,GripVertical,List,Moon,Plus,Sunrise,Trash2,X} from 'lucide-react';
@@ -41,7 +42,7 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
          <button type="button" className="routine-icon" aria-label="Выбрать иконку" aria-expanded={menu==='icon'} onClick={()=>setMenu(m=>m==='icon'?null:'icon')}><Icon size={24} strokeWidth={1.8}/></button>
          {menu==='icon'&&<div className="routine-menu" role="group" aria-label="Иконки рутины">{([{id:'morning',label:'Утро',Icon:Sunrise},{id:'night',label:'Вечер',Icon:Moon}] as const).map(option=><button type="button" key={option.id} className={draft.icon===option.id?'selected':''} onClick={()=>{set({icon:option.id});setMenu(null)}}><option.Icon size={16}/><span>{option.label}</span>{draft.icon===option.id&&<Check size={16}/>}</button>)}</div>}
        </div>
-       <label className="routine-label" htmlFor={nameId}>Название<input id={nameId} required value={draft.title} placeholder="Название рутины" onChange={e=>set({title:e.target.value})}/></label>
+       <label className="routine-label" htmlFor={nameId}>Название<FormInput id={nameId} required value={draft.title} placeholder="Название рутины" onChange={e=>set({title:e.target.value})}/></label>
      </div>
      <div className="routine-list-field">
        <span className="routine-label">Список</span>
@@ -59,13 +60,13 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
        <div className="routine-action-box">
          {draft.items.map((item,index)=><div className={'routine-action-row'+(dragging===item.id?' dragging':'')} data-routine-action={item.id} key={item.id}>
            <button className="routine-grip" type="button" aria-label={'Переместить действие '+(index+1)} title="Перетащи или используй стрелки" onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.focus();container.current?.setPointerCapture(e.pointerId);dragId.current=item.id;setDragging(item.id)}} onKeyDown={e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const next=draft.items[index+(e.key==='ArrowUp'?-1:1)];if(next)move(item.id,next.id)}}}><GripVertical size={16}/></button>
-           <input data-action-input={item.id} aria-label={'Действие '+(index+1)} placeholder="Действие" value={item.title} onChange={e=>setDraft(d=>({...d,items:d.items.map(i=>i.id===item.id?{...i,title:e.target.value}:i)}))}/>
+           <FormInput data-action-input={item.id} aria-label={'Действие '+(index+1)} placeholder="Действие" value={item.title} onChange={e=>setDraft(d=>({...d,items:d.items.map(i=>i.id===item.id?{...i,title:e.target.value}:i)}))}/>
            <button type="button" className="routine-remove" aria-label={'Удалить действие '+(index+1)} onClick={()=>setDraft(d=>({...d,items:d.items.filter(i=>i.id!==item.id)}))}><X size={15}/></button>
          </div>)}
          <button className="routine-add" type="button" onClick={add}><Plus size={15}/>Добавить действие</button>
        </div>
      </section>
-     <div className="form-footer routine-footer">{isExisting&&<button type="button" className="routine-delete" aria-label="Удалить рутину" onClick={()=>{if(confirm('Удалить рутину?'))onDelete()}}><Trash2 size={17}/></button>}<button type="button" className="secondary routine-cancel" onClick={onClose}>Отмена</button><button type="submit" className="primary routine-save">Сохранить</button></div>
+     <FormFooter className="routine-footer">{isExisting&&<button type="button" className="routine-delete" aria-label="Удалить рутину" onClick={()=>{if(confirm('Удалить рутину?'))onDelete()}}><Trash2 size={17}/></button>}<ActionButton type="button" variant="secondary" className="routine-cancel" onClick={onClose}>Отмена</ActionButton><ActionButton type="submit" variant="primary" className="routine-save">Сохранить</ActionButton></FormFooter>
    </form>
  </div>,document.body)
 }
