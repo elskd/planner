@@ -57,3 +57,10 @@ html[data-appearance="digital"] .top-right>button{display:flex;align-items:cente
 }
 @media(max-width:760px){html[data-appearance="digital"] .trial-focus-grid{grid-template-columns:1fr}html[data-appearance="digital"] .trial-goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){html[data-appearance="digital"] .trial-goal-grid{grid-template-columns:1fr}}
+
+/* Preserve current planner layout and controls; theme only changes visual treatment. */
+html[data-appearance="digital"] .planner-content .tabs.planner-tabs button.active{background:#f8d2e3!important;color:#151515!important;border-bottom:2px solid #a65e80!important;border-radius:6px 6px 0 0!important}
+html[data-appearance="digital"] .planner-content .inner-segment button.active{background:#f8d2e3!important;color:#151515!important;box-shadow:none!important}
+html[data-appearance="digital"] .planner-content :is(.tw-top,.tw-toolbar){min-width:0}
+html[data-appearance="digital"] .planner-content :is(.tw-period,.tw-pop){background:var(--card);border-color:var(--border);border-radius:7px}
+html[data-appearance="digital"] .planner-content .tw-pop{color:var(--text)}
