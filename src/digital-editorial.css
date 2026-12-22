@@ -1,0 +1,37 @@
+
+/* Digital Editorial — isolated third appearance */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap');
+:root[data-appearance="digital"]{--bg:#f8f8f8;--card:#fff;--surface:#f0f0f0;--text:#151515;--muted:#777;--border:#ddd;--accent:#f8d2e3!important;--accent-strong:#a65e80!important;--accent-track:#eee;--on-accent:#151515;--heading:Inter,Arial,sans-serif;--font:Inter,Arial,sans-serif}
+:root[data-appearance="digital"][data-theme="dark"]{--bg:#222;--card:#303030;--surface:#393939;--text:#f5f5f5;--muted:#bbb;--border:#505050;--accent-track:#444;--accent-strong:#f8d2e3!important}
+html[data-appearance="digital"] body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+html[data-appearance="digital"] :is(button,input,textarea,select){font-family:inherit}
+html[data-appearance="digital"] .workspace{background:var(--bg);background-image:none}
+html[data-appearance="digital"] .sidebar{background:var(--card);border-right:1px solid var(--border);color:var(--text)}
+html[data-appearance="digital"] .sidebar .nav-link.selected{background:#f8d2e3;color:#151515;border-radius:6px}
+html[data-appearance="digital"] .brand{font-weight:800;letter-spacing:-.04em}
+html[data-appearance="digital"] .digital-brand em,html[data-appearance="digital"] .digital-subtitle{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.05em}
+html[data-appearance="digital"] .digital-brand em{display:block;font-size:26px}
+html[data-appearance="digital"] .page-heading{display:flex;flex-direction:column;align-items:flex-start}
+html[data-appearance="digital"] .page-heading h1{font-family:Inter,Arial,sans-serif;font-size:clamp(34px,4vw,48px);font-weight:800;letter-spacing:-.065em;line-height:1.05;transform:none}
+html[data-appearance="digital"] .page-heading p{order:-1;font-size:11px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+html[data-appearance="digital"] .digital-subtitle{font-size:29px;line-height:1.2}
+html[data-appearance="digital"] :is(h2,h3){font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:-.035em}
+html[data-appearance="digital"] .topline{background:var(--bg);border-bottom:1px solid var(--border)}
+html[data-appearance="digital"] .primary{background:#3c3c3c!important;color:white!important;border-radius:7px}
+html[data-appearance="digital"] :is(.task-row,.habit-row,.goal-card-row,.goal-focus,.editorial-stat){background:var(--card);border:1px solid var(--border)!important;border-radius:7px!important;box-shadow:none}
+html[data-appearance="digital"] .task-list{background:transparent}
+html[data-appearance="digital"] .circle-check.checked{background:#3c3c3c;border-color:#3c3c3c;color:white}
+html[data-appearance="digital"] .tabs button.active{background:#f8d2e3!important;color:#151515!important;border-radius:6px 6px 0 0!important;box-shadow:none!important}
+html[data-appearance="digital"] .editorial-today{display:flex!important;flex-direction:column!important;gap:28px}
+html[data-appearance="digital"] .editorial-today .editorial-section-head{border-bottom:1px solid #d6bdc8;margin-bottom:0}
+html[data-appearance="digital"] .editorial-today .editorial-section-head h2{background:#f8d2e3;color:#151515;padding:8px 12px;border-radius:7px 7px 0 0;font-weight:700}
+html[data-appearance="digital"] .editorial-today .editorial-progress{position:relative;background:#3c3c3c!important;color:white;border:1px solid #444!important;border-radius:10px!important;padding:44px 18px 20px!important;box-shadow:3px 3px 0 #333;overflow:hidden}
+html[data-appearance="digital"] .editorial-progress:before{content:'○ ○ ○                         Прогресс дня';position:absolute;inset:0 0 auto;height:26px;background:#ededed;color:#444;font-size:11px;padding:5px 12px;box-sizing:border-box}
+html[data-appearance="digital"] .editorial-progress small{color:#eee!important}
+html[data-appearance="digital"] .editorial-progress .daily-progress-number{font-size:46px!important;font-weight:600!important;color:white}
+html[data-appearance="digital"] .editorial-progress .daily-segments i{background:#646464}
+html[data-appearance="digital"] .editorial-progress .daily-segments b{background:#f8d2e3;opacity:1}
+html[data-appearance="digital"] .daily-metric>.daily-segments,html[data-appearance="digital"] .daily-metric-detail,html[data-appearance="digital"] .daily-metric-head svg,html[data-appearance="digital"] .daily-metric-value>small{display:none!important}
+html[data-appearance="digital"] .daily-metric-value strong{font-weight:600!important;letter-spacing:-.05em}
+html[data-appearance="digital"] .daily-metric-value strong span{color:inherit!important}
+@media(max-width:760px){html[data-appearance="digital"] .editorial-progress .daily-progress-number{font-size:36px!important}html[data-appearance="digital"] .digital-subtitle{font-size:25px}}
