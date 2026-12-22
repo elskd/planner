@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import App from './App';
 import './styles.css';
 import './editorial.css';
+import './digital-editorial.css';
 
 const html=document.documentElement;
 const key=()=> 'ig-scroll:'+location.pathname+location.hash;
