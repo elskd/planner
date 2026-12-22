@@ -1,0 +1,18 @@
+import type {ButtonHTMLAttributes, ReactNode} from 'react';
+import {X} from 'lucide-react';
+
+/** Approved UI Kit 03: full-width outlined action. Keep legacy class for theme/layout compatibility. */
+export function AddActionButton({className='',type='button',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
+ return <button {...props} type={type} className={('add-link ui-button-03 '+className).trim()}/>;
+}
+
+/** Shared existing primary/secondary action; native submit semantics are preserved. */
+export function ActionButton({variant,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant:'primary'|'secondary'}){
+ return <button {...props} className={(variant+' '+className).trim()}/>;
+}
+
+/** Shared dialog heading with accessible close action. */
+export function DialogHeader({children,onClose,iconSize=18}:{children:ReactNode;onClose:()=>void;iconSize?:number}){
+ return <div className="dialog-top">{children}<button type="button" aria-label="Закрыть" onClick={onClose}><X size={iconSize}/></button></div>;
+}
+
