@@ -1,4 +1,4 @@
-import type {ButtonHTMLAttributes, ReactNode} from 'react';
+import type {ButtonHTMLAttributes, ReactNode, InputHTMLAttributes, TextareaHTMLAttributes} from 'react';
 import {X} from 'lucide-react';
 
 /** Approved UI Kit 03: full-width outlined action. Keep legacy class for theme/layout compatibility. */
@@ -16,3 +16,7 @@ export function DialogHeader({children,onClose,iconSize=18}:{children:ReactNode;
  return <div className="dialog-top">{children}<button type="button" aria-label="Закрыть" onClick={onClose}><X size={iconSize}/></button></div>;
 }
 
+
+/** Native form controls retain browser semantics and the approved contextual CSS. */
+export function FormInput(props:InputHTMLAttributes<HTMLInputElement>){return <input {...props}/>;}
+export function FormTextarea(props:TextareaHTMLAttributes<HTMLTextAreaElement>){return <textarea {...props}/>;}
