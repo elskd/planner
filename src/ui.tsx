@@ -1,4 +1,4 @@
-import type {ButtonHTMLAttributes, ReactNode, InputHTMLAttributes, TextareaHTMLAttributes} from 'react';
+import type {ButtonHTMLAttributes, ReactNode, InputHTMLAttributes, TextareaHTMLAttributes, HTMLAttributes} from 'react';
 import {X} from 'lucide-react';
 
 /** Approved UI Kit 03: full-width outlined action. Keep legacy class for theme/layout compatibility. */
@@ -20,3 +20,7 @@ export function DialogHeader({children,onClose,iconSize=18}:{children:ReactNode;
 /** Native form controls retain browser semantics and the approved contextual CSS. */
 export function FormInput(props:InputHTMLAttributes<HTMLInputElement>){return <input {...props}/>;}
 export function FormTextarea(props:TextareaHTMLAttributes<HTMLTextAreaElement>){return <textarea {...props}/>;}
+
+export function ProjectCard(props:HTMLAttributes<HTMLElement>){return <section {...props} className={('project-card '+(props.className||'')).trim()}/>;}
+export function GoalCard(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('goal-card-row '+(props.className||'')).trim()}/>;}
+export function TaskMenu(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('tw-pop '+(props.className||'')).trim()}/>;}
