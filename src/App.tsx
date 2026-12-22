@@ -1,3 +1,4 @@
+import {AddActionButton, ActionButton, DialogHeader} from './ui';
 import {RoutineEditor} from './RoutineEditor';
 import {calculateGoalProgress,displayProgress,metricProgress} from './goalProgress';
 import {RegularActions} from './RegularActions';
@@ -7,27 +8,12 @@ import {useCloud} from './cloud';
 import * as HabitIcons from 'lucide-react';
 import { createPortal,flushSync } from 'react-dom';
 import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
-import type { FormEvent, ButtonHTMLAttributes, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { Zap, Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, Droplets, Sparkles, Flag, Tag, Maximize2, Minimize2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { INITIAL,load,localDate,asDate,monday,dayOffset,uid,PRIORITIES } from './model';
 import type { Routine,Store,Task,Habit,Priority,Mode,Goal,Note,NoteFolder,Character,PeriodPlan,PlanItem } from './model';
 
-
-/** Approved UI Kit 03: full-width outlined action. Keep legacy class for theme/layout compatibility. */
-function AddActionButton({className='',type='button',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
- return <button {...props} type={type} className={('add-link ui-button-03 '+className).trim()}/>;
-}
-
-/** Shared existing primary/secondary action; native submit semantics are preserved. */
-function ActionButton({variant,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant:'primary'|'secondary'}){
- return <button {...props} className={(variant+' '+className).trim()}/>;
-}
-
-/** Shared dialog heading with accessible close action. */
-function DialogHeader({children,onClose,iconSize=18}:{children:ReactNode;onClose:()=>void;iconSize?:number}){
- return <div className="dialog-top">{children}<button type="button" aria-label="Закрыть" onClick={onClose}><X size={iconSize}/></button></div>;
-}
 
 const habitIconNames=['Droplets','BookOpen','Dumbbell','Heart','Sparkles','Moon','Sun','Coffee','GlassWater','Footprints','Bike','Apple','Utensils','Pill','Brush','ShowerHead','BedDouble','AlarmClock','Brain','GraduationCap','Laptop','Palette','Music','Headphones','Wallet','Target','Flame','Leaf','Flower2','Cat','Home','ShoppingBag','Camera','PenLine','NotebookPen','CheckCircle','Star','Smile','Timer','Wind','Activity','HeartPulse','Medal','Languages','Briefcase','CalendarDays','Scissors','Bath'];
 function HabitSymbol({value,size=18}:{value?:string;size?:number}){const name=value?.startsWith('icon:')?value.slice(5):'Droplets';const Icon=(HabitIcons as unknown as Record<string,LucideIcon>)[name]||Droplets;return value?.startsWith('emoji:')?<span style={{fontSize:size+2,lineHeight:1,fontFamily:'Apple Color Emoji, Segoe UI Emoji, sans-serif'}}>{value.slice(6)}</span>:<Icon size={size}/> }
