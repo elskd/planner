@@ -342,3 +342,8 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 .workspace>:is(.single-workspace,.split-workspace)>main{padding-top:0;margin-top:0}
 .workspace .page-heading>h1{margin-top:0!important}
 @media(max-width:760px){:root{--section-header-height:65px}.workspace.daily-workspace:not(.calendar-workspace){padding-top:0}}
+
+/* Classic light: Soft palette; preserve existing borders and geometry. */
+:root[data-appearance="classic"]:not([data-theme="dark"]){--bg:#F7F7F9;--card:#FFFFFF}
+:root[data-appearance="classic"]:not([data-theme="dark"]) .sidebar{background:#F0F0F3}
+:root[data-appearance="classic"]:not([data-theme="dark"]) :is(.editorial-today .editorial-stat,.editorial-today .task-row:not(.mit-card),.editorial-today .habit-row,.editorial-today .regular-row,.settings-panel,.blank){background-color:var(--card)}
