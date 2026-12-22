@@ -22,3 +22,32 @@ patch({goals:[{...goal,status:'achieved',completionSnapshot:{progress:20,kr:20,a
 eq(periodBounds('week',today),{start:'2026-12-14',end:'2026-12-21'},'Monday week');eq(periodBounds('month',today),{start:'2026-12-01',end:'2027-01-01'},'month boundary');eq(regularPeriods({...action,createdAt:new Date(2026,11,1).getTime(),logs:{'2026-12-01':2,'2026-12-15':3}},today).map(p=>[p.count,p.complete]),[[3,false],[0,true],[2,true]],'completed periods and zero weeks');
 eq(metricProgress({kind:'number',start:100,target:50,value:75}),50,'decreasing metric');eq(displayProgress(99.9),99,'not rounded to complete');const result=calculateGoalProgress([{kind:'check',completed:true}],[{kind:'check',completed:false},{kind:'habit'},{kind:'regular'}],'weighted');eq(result.overall,100,'full KR overrides AP');eq(result.measurableActions,1,'habit and regular excluded');
 console.log('PASS: goal progress, calendar periods, inherited/direct links, deduplication, corrections, daily/each, inactive goals.');
+
+import {load} from '../src/model';
+import {accentTokens,luminance} from '../src/theme';
+const stored={...INITIAL,tasks:[task],habits:[habit],goals:[goal],accent:'#651515'};
+let raw:string|null=JSON.stringify(stored);
+Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>raw}});
+eq(load(),stored,'reload populated planner');
+raw=null;
+eq(load(),INITIAL,'first launch');
+for(raw of ['{','null','{"tasks":{}}']){
+ let failed=false;
+ try{load()}catch{failed=true}
+ eq(failed,true,'invalid planner is not silently reset');
+}
+const contrast=(a:string,b:string)=>{
+ const x=luminance(a),y=luminance(b);
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+};
+for(const dark of [true,false]){
+ for(const accent of ['#F4CEDD','#F7D8EC','#F2BBD2','#E2D6F5','#C8DDD4','#C9DDF5','#F2D8C2','#E6B8DF','#651515','#000000','#FFFFFF','#777777']){
+  const t=accentTokens(accent,dark),surface=dark?'#1e1e1e':'#f6f6f6';
+  eq(t['--accent'],accent,'raw accent');
+  eq(contrast(accent,t['--on-accent'])>=4.5,true,'contrast on accent');
+  eq(contrast(surface,t['--accent-strong'])>=4.5,true,'accent text contrast');
+  eq(contrast(surface,t['--accent-icon'])>=3,true,'active icon contrast');
+  eq(contrast(surface,t['--accent-progress'])>=3,true,'progress contrast');
+ }
+}
+console.log('PASS: local data loading and accent contrast.');

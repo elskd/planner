@@ -4,12 +4,12 @@
 /* Isolated visual experiment. No changes to the classic UI or planner data. */
 :root[data-appearance="editorial"] {
  --bg:#e6e5da; --card:#fcfaf6; --surface:#eeede5; --text:#302820; --muted:#70695e; --border:#d9d6cb;
- --accent:#b9cfe3!important; --accent-strong:#47738f!important; --accent-track:#e5e3d9; --on-accent:#263641;
+ --accent-icon:var(--accent-strong)!important; --accent-progress:var(--accent-strong)!important; --accent:#b9cfe3!important; --accent-strong:#47738f!important; --accent-track:#e5e3d9; --on-accent:#263641!important;
  --trial-coffee:#3e2517; --trial-menu:#20160f; --trial-menu-text:#d4c9ba; --trial-menu-muted:#a69a8b; --trial-action-ink:#fffaf4; --trial-heading:'Planner Editorial',Georgia,serif;
 }
 :root[data-appearance="editorial"][data-theme="dark"] {
  --bg:#29251f; --card:#353029; --surface:#403b33; --text:#f2ede1; --muted:#c0b9aa; --border:#575045;
- --accent:#b9cfe3!important; --accent-strong:#b9cfe3!important; --accent-track:#504a40; --on-accent:#1f303d;
+ --accent-icon:var(--accent-strong)!important; --accent-progress:var(--accent-strong)!important; --accent:#b9cfe3!important; --accent-strong:#b9cfe3!important; --accent-track:#504a40; --on-accent:#1f303d!important;
  --trial-coffee:#b9cfe3; --trial-action-ink:#24323d;
 }
 :root[data-appearance="editorial"] .workspace {background-image:radial-gradient(circle at center, color-mix(in srgb,var(--muted) 17%,transparent) .65px,transparent .8px); background-size:17px 17px;}
