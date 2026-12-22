@@ -350,7 +350,7 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 
 /* Soft classic: distinguish controls from page and keep calendar surface consistent. */
 :root[data-appearance="classic"]:not([data-theme="dark"]){--surface:#ECECEF}
-:root[data-appearance="classic"]:not([data-theme="dark"]) .calendar-workspace :is(.single-workspace,main){background:var(--bg)!important}
+:root[data-appearance="classic"]:not([data-theme="dark"]) .calendar-workspace :is(.single-workspace,main){background-color:var(--bg)!important}
 :root[data-appearance="classic"]:not([data-theme="dark"]) .calendar-readable-grid{background:var(--card)}
 :root[data-appearance="classic"]:not([data-theme="dark"]) .tw-stat{background:var(--card)}
 
@@ -362,3 +362,6 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 /* Subtle paper dots on classic light workspace only. */
 :root[data-appearance="classic"]:not([data-theme="dark"]) .workspace,
 :root[data-appearance="classic"]:not([data-theme="dark"]) .calendar-workspace :is(.single-workspace,main){background-image:radial-gradient(circle at center, color-mix(in srgb,var(--muted) 12%,transparent) .65px,transparent .8px)!important;background-size:17px 17px}
+
+:root[data-appearance="classic"]:not([data-theme="dark"]) .workspace.calendar-workspace>.single-workspace,
+:root[data-appearance="classic"]:not([data-theme="dark"]) .workspace.calendar-workspace>.single-workspace main{background-image:radial-gradient(circle at center,color-mix(in srgb,var(--muted) 12%,transparent) .65px,transparent .8px)!important;background-size:17px 17px!important}
