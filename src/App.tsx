@@ -584,7 +584,7 @@ function PeriodPlanning({store,onChange,onAdd,onEdit,onToggle}:{store:Store;onTo
  const [mode,setMode]=useState<'week'|'month'>(()=>{try{return localStorage.getItem('ig-plan-mode')==='month'?'month':'week'}catch{return 'week'}}),[anchor,setAnchor]=useState(()=>new Date()),[drafts,setDrafts]=useState<Record<string,string>>({});
  useEffect(()=>{try{localStorage.setItem('ig-plan-mode',mode)}catch{}},[mode]);
  const [openPlanInput,setOpenPlanInput]=useState<string|null>(null);
- const classic=document.documentElement.dataset.appearance==='classic';
+ const classic=document.documentElement.dataset.appearance!=='editorial';
  const start=mode==='week'?monday(anchor):new Date(anchor.getFullYear(),anchor.getMonth(),1);
  const id=mode+':'+localDate(start),plan:PeriodPlan=store.plans?.find(p=>p.id===id)||{id,focus:'',items:[],focusCompleted:false};
  const update=(fn:(p:PeriodPlan)=>PeriodPlan)=>onChange(plans=>[...plans.filter(p=>p.id!==id),fn(plans.find(p=>p.id===id)||{id,focus:'',items:[]})]);
