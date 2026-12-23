@@ -10,6 +10,8 @@ const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&
 const same=(a:unknown,b:unknown)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function merge(b:unknown,l:unknown,r:unknown):unknown{
  if(same(l,b))return r;if(same(r,b)||same(l,r))return l;
+ // A deletion of an existing record wins over a concurrent edit on either device.
+ if(b!==undefined&&(l===undefined||r===undefined))return undefined;
  if((b===undefined||Array.isArray(b))&&Array.isArray(l)&&Array.isArray(r)&&[...(Array.isArray(b)?b:[]),...l,...r].every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
  const ids=new Set([...l,...r].map(x=>x.id));return [...ids].map(id=>merge((Array.isArray(b)?b:[]).find(x=>x.id===id),l.find(x=>x.id===id),r.find(x=>x.id===id))).filter(x=>x!==undefined);
  }
@@ -32,16 +34,17 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const remote=rows[0];const local=current.current;
  const marker='itgirl-cloud-base-'+id;
  if(!base.current){try{base.current=JSON.parse(localStorage.getItem(marker)||'null')}catch{}}
- if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');base.current=result[0]}
- else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
+ const remember=(row:Row)=>{localStorage.setItem(marker,JSON.stringify(row));base.current=row};
+ if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');if(!result?.[0])throw Error('Сервер не подтвердил сохранение');remember(result[0])}
+ else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}remember(remote)}
  else if(remote.revision!==base.current.revision&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
  localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));
  localStorage.setItem('itgirl-cloud-remote-backup',JSON.stringify(remote.data));
- base.current=remote;localStorage.setItem(marker,JSON.stringify(remote));
+ remember(remote);
  current.current=merged;setStore(merged);pending.current=true;setStatus('Синхронизация…');return}
  else if(remote.revision!==base.current.revision){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
- else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result.length){pending.current=true;setStatus('Повторная синхронизация…');return}base.current=result[0]}
- if(base.current){localStorage.setItem('itgirl-cloud-connected-'+id,'1');firstLogin.current=false;localStorage.setItem(marker,JSON.stringify(base.current))}failures.current=0;setStatus('Синхронизировано');
+ else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result?.length){pending.current=true;setStatus('Повторная синхронизация…');return}base.current=result[0]}
+ if(base.current){localStorage.setItem('itgirl-cloud-connected-'+id,'1');firstLogin.current=false;localStorage.setItem(marker,JSON.stringify(base.current))}failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else setStatus('Синхронизировано');
  }catch(e){failures.current++;setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false;if(pending.current){pending.current=false;if(!failures.current)window.setTimeout(()=>void sync(),800)}}}
  useEffect(()=>{if(!session)return;const tick=()=>void sync();const timer=window.setInterval(()=>{if(!running.current)void sync()},5000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
