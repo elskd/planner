@@ -598,7 +598,7 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
 .editorial-today .regular-section-today .regular-today{margin:0;gap:16px}
 .editorial-today .regular-section-today .regular-today-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:0;padding:0;min-width:0}
 .editorial-today .regular-section-today .regular-today-category{grid-column:1/-1;margin:0;line-height:1.4}
-.editorial-today .regular-section-today .regular-row{min-width:0;min-height:58px;box-sizing:border-box;padding:11px 10px;gap:8px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:8px}
+.editorial-today .regular-section-today .regular-row{min-width:0;min-height:58px;box-sizing:border-box;padding:12px;gap:8px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:8px}
 @media(max-width:760px){.editorial-today .regular-section-today .regular-today-group{grid-template-columns:minmax(0,1fr)}}
 .editorial-today .regular-section-today .regular-row>button.regular-main{padding:0;gap:10px}
 .editorial-today .regular-section-today .regular-row>button:not(.regular-main){width:32px;height:32px}
