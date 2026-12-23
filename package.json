@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "python3 scripts/icons.py && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "esbuild tests/plannerActivity.test.ts --bundle --platform=node --format=cjs --outfile=node_modules/.cache/planner-test.cjs && node node_modules/.cache/planner-test.cjs && node tests/cloudSync.test.mjs"
+    "test": "esbuild tests/plannerActivity.test.ts --bundle --platform=node --format=cjs --outfile=node_modules/.cache/planner-test.cjs && node node_modules/.cache/planner-test.cjs && node tests/cloudSync.test.mjs && esbuild tests/trash.test.ts --bundle --platform=node --format=cjs --outfile=node_modules/.cache/trash-test.cjs && node node_modules/.cache/trash-test.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -502,3 +502,12 @@ html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>spa
 @media(max-width:760px){
  html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button{padding-inline:9px!important;font-size:12px}
 }
+
+/* System trash uses existing theme and button tokens. */
+.trash-list{display:grid;gap:var(--task-row-gap,8px)}
+.trash-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.trash-row{display:flex;align-items:center;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:var(--ui-card-radius,8px);background:var(--card)}
+.trash-info{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.trash-info strong{font-size:14px;font-weight:500}.trash-info small{color:var(--muted);font-size:12px}
+.trash-row>.secondary{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;min-width:0}
+@media(max-width:760px){.sidebar{touch-action:pan-y pinch-zoom}}

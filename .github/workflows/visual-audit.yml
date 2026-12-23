@@ -1,12 +1,16 @@
 name: Visual regression audit
 on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/trash-navigation-visual.mjs'
   workflow_dispatch:
   schedule:
     - cron: '30 2 * * *'
 permissions:
   contents: read
 concurrency:
-  group: visual-audit
+  group: visual-audit-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   visual:
@@ -37,6 +41,7 @@ jobs:
         run: |
           npm run preview -- --port 4173 --strictPort > /tmp/planner-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/planner/ > /dev/null && break; sleep 1; done
+          node tests/trash-navigation-visual.mjs
           node tests/visual-gate.mjs
       - name: Save visual evidence
         if: always()

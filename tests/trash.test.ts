@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {INITIAL} from '../src/model';
+import type {Task} from '../src/model';
+import {moveTasksToTrash,restoreTrashTasks} from '../src/trash';
+const task:Task={id:'a',title:'Example',date:'2026-12-24',start:'',end:'',priority:'MIT',listId:'l',folderId:'f',completed:true,completedAt:1,notes:'kept',createdAt:1,tags:['test'],subtasks:[{id:'s',title:'detail',completed:true}]};
+const initial={...INITIAL,tasks:[task],lists:[{id:'l',name:'List',folderId:'f'}],folders:[{id:'f',name:'Folder',expanded:true}]};
+const deleted=moveTasksToTrash(initial,['a'],123);
+assert.equal(deleted.tasks.length,0);assert.deepEqual(deleted.trash,[{...task,deletedAt:123}]);
+assert.deepEqual(moveTasksToTrash(deleted,['a'],456),deleted);
+const restored=restoreTrashTasks(deleted,['a']);assert.deepEqual(restored.tasks,[task]);assert.deepEqual(restored.trash,[]);
+const fallback=restoreTrashTasks({...deleted,lists:[],folders:[]},['a']);assert.equal(fallback.tasks[0].listId,'');assert.equal(fallback.tasks[0].folderId,'');
+assert.equal(restoreTrashTasks({...deleted,tasks:[task]},['a']).tasks.length,1);
+console.log('Trash lifecycle passed');
