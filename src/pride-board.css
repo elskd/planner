@@ -26,3 +26,21 @@
 .pride-filter>button{display:flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:13px}
 .pride-filter>button.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px #0001;font-weight:600}
 html[data-appearance="digital"] .pride-filter>button.active{background:var(--accent);color:var(--on-accent);box-shadow:none}
+
+.pride-board{background:var(--card);border:1px solid var(--border);border-radius:var(--ui-card-radius);padding:24px;gap:24px}
+.pride-overview{display:grid;gap:18px;border-bottom:1px solid var(--border);padding-bottom:24px}
+.pride-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pride-heading h1{font-size:clamp(24px,4cqw,36px);font-weight:650;margin:0;line-height:1.2}
+.pride-heading button{display:grid;place-items:center;width:36px;height:36px;color:var(--text);border-radius:8px}
+.pride-overview>p{margin:0;color:var(--muted);font-size:14px}
+.pride-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pride-stats>div{display:grid;gap:12px}.pride-stats strong{font-size:36px;line-height:1.2;font-weight:650}.pride-stats span{color:var(--muted);font-size:14px}
+.pride-board .pride-filter{background:transparent;padding:0;gap:2px;box-shadow:none;width:auto}
+.pride-board .pride-filter>button{padding:8px 10px;font-weight:400;background:transparent;box-shadow:none}
+.pride-board .pride-filter>button.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:none}
+.pride-history,.pride-month{display:grid;gap:16px;min-width:0}.pride-month>h2{font-size:16px;font-weight:600;margin:0;text-transform:capitalize}
+.pride-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.pride-card-body{flex-direction:row;align-items:center;padding:14px;gap:12px}
+.pride-list-icon{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--accent-strong) 10%,var(--card));color:var(--accent-strong);border-radius:10px}
+.pride-list-copy{display:grid;gap:4px;flex:1;min-width:0}.pride-list-copy>span{font-size:13px;color:var(--muted)}.pride-card h2{font-size:15px}.pride-card time{margin:0;padding:0;white-space:nowrap}.pride-list-copy .pride-photo{max-width:180px;border-radius:8px}
+@container(max-width:390px){.pride-board{padding:14px;gap:18px}.pride-card-body{padding:10px;gap:8px;flex-wrap:wrap}.pride-list-icon{width:34px;height:34px}.pride-stats strong{font-size:28px}.pride-stats span{font-size:12px}.pride-actions button{width:26px;height:30px}.pride-card h2{font-size:14px}.pride-card time{font-size:11px}}
