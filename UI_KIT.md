@@ -23,4 +23,4 @@ All labels centered with icon on left. Icon-only controls require accessible nam
 - Character: Add trait.
 No global add-link replacement. Other placements require approval.
 ## Implementation status
-Catalog approved; reusable React/CSS components and placements pending implementation. Do not claim deployed until CI and Pages succeed.
+Catalog approved. ID 03 implemented as AddActionButton in src/ui.tsx at the four approved existing call sites. ActionButton wraps existing primary/secondary classes; it does not implement every catalog variant. Shared form, card, menu and navigation primitives also live in src/ui.tsx; shared dimensions use --ui-* in src/styles.css. Build and deployment of the migrated controls succeeded at commit 5120c9c6e949795f5fbcf34e66240f2b94e5add8. Remaining catalog variants and visual acceptance are pending; do not treat wrappers as proof of consistent styling. See AGENTS.md for mandatory reuse and acceptance rules.
