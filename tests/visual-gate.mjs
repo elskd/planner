@@ -35,7 +35,11 @@ for(const [engine,launcher] of Object.entries({chromium,webkit})){
  await page.locator('.workspace').waitFor();
  await page.evaluate(m=>document.documentElement.dataset.theme=m,mode);
  const slug=route.replace(/[^a-z0-9_-]/gi,'_');
- const groups=page.locator('.workspace .tabs');
+ // Explore nested shared navigation as well as top-level tabs. Re-discover after every click.
+ const seen=new Set();
+ async function explore(depth=0){
+ if(depth>8)throw Error(route+' navigation nesting exceeds safety limit');
+ const groups=page.locator('.workspace [data-ui-subsections], .workspace [data-ui-segment], .workspace .tabs');
  const groupCount=await groups.count();
  for(let g=0;g<groupCount;g++){
  const group=groups.nth(g);
@@ -43,14 +47,22 @@ for(const [engine,launcher] of Object.entries({chromium,webkit})){
  const buttons=group.locator(':scope > button');
  const count=await buttons.count();
  if(!count)continue;
+ const labels=await buttons.allTextContents();
+ const signature=JSON.stringify([route,g,labels]);
+ if(seen.has(signature))continue;
+ seen.add(signature);
  for(let b=0;b<count;b++){
+ if(!await buttons.nth(b).isEnabled())continue;
  await buttons.nth(b).click();
  const boxes=await buttons.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
- assert.ok(boxes.every(v=>v.w>0&&v.h>0&&Math.abs(v.y-boxes[0].y)<2),route+' subsection wraps '+JSON.stringify(boxes));
- await page.screenshot({path:output+'/'+name+'-'+slug+'-'+g+'-'+b+'.png',fullPage:true});
+ assert.ok(boxes.every(v=>v.w>0&&v.h>0&&Math.abs(v.y-boxes[0].y)<2),route+' navigation wraps '+JSON.stringify(boxes));
+ await page.screenshot({path:output+'/'+name+'-'+slug+'-'+seen.size+'-'+g+'-'+b+'.png',fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' document overflow');
+ await explore(depth+1);
  }
  }
+ }
+ await explore();
  if(route==='#goals'){
  await page.locator('.goal-subsections>button').first().click();
  await row(page,'.goal-status-switch>.inner-segment',3);
