@@ -7,7 +7,7 @@ type Row={data:Store;revision:number};
 function readSession():Session|null{try{const s=JSON.parse(localStorage.getItem(SESSION)||'null');return s?.user?.id&&s.access_token&&s.refresh_token?s:null}catch{return null}}
 async function request(path:string,method='GET',body?:unknown,token?:string,prefer?:string){const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),30000);try{const r=await fetch(URL+path,{method,signal:controller.signal,cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||'Ошибка соединения '+r.status);if(data===null&&method!=='POST'&&method!=='DELETE')throw Error('Сервер вернул пустой или некорректный ответ');return data}catch(e){if(controller.signal.aborted)throw Error('Сервер не ответил за 30 секунд. Повторим синхронизацию');throw e}finally{window.clearTimeout(timeout)}}
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
-const same=(a:unknown,b:unknown)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function merge(b:unknown,l:unknown,r:unknown):unknown{
  if(same(l,b))return r;if(same(r,b)||same(l,r))return l;
  // A deletion of an existing record wins over a concurrent edit on either device.
@@ -35,19 +35,21 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  if(!Array.isArray(rows))throw Error('Некорректный ответ сервера синхронизации');const remote=rows[0];if(remote&&(!remote.data||typeof remote.data!=='object'||!Number.isFinite(remote.revision)))throw Error('Некорректные данные на сервере — локальные данные сохранены');const local=current.current;
  const marker='itgirl-cloud-base-'+id;
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=saved?.data&&Number.isFinite(saved.revision)?saved:null}catch{}}
- const remember=(row:Row)=>{localStorage.setItem(marker,JSON.stringify(row));base.current=row};
+ const remember=(row:Row)=>{base.current=row;try{localStorage.setItem(marker,JSON.stringify(row))}catch{}};
+ const backup=(key:string,value:Store)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
+ const applyRemote=(next:Store)=>{current.current=next;setStore(previous=>{const combined=merge(local,previous,next) as Store;current.current=combined;return combined})};
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');if(!result?.[0]?.data)throw Error('Сервер не подтвердил сохранение');remember(result[0])}
- else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}remember(remote)}
+ else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
  else if(!same(remote.data,base.current.data)&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
- localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));
- localStorage.setItem('itgirl-cloud-remote-backup',JSON.stringify(remote.data));
+ backup('itgirl-cloud-backup',local);
+ backup('itgirl-cloud-remote-backup',remote.data);
  remember(remote);
- current.current=merged;setStore(merged);pending.current=true;setStatus('Синхронизация…');return}
- else if(remote.revision!==base.current.revision||!same(remote.data,base.current.data)){if(!same(local,remote.data)){localStorage.setItem('itgirl-cloud-backup',JSON.stringify(local));current.current=remote.data;setStore(remote.data)}base.current=remote}
- else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result?.[0]?.data){pending.current=true;setStatus('Повторная синхронизация…');return}base.current=result[0]}
- if(base.current){localStorage.setItem('itgirl-cloud-connected-'+id,'1');firstLogin.current=false;localStorage.setItem(marker,JSON.stringify(base.current))}failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else if(base.current)setStatus('Синхронизировано');else setStatus('Сервер не подтвердил синхронизацию');
+ applyRemote(merged);pending.current=true;setStatus('Синхронизация…');return}
+ else if(remote.revision!==base.current.revision||!same(remote.data,base.current.data)){if(!same(local,remote.data)){backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
+ else if(!same(local,remote.data)){const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result?.[0]?.data){pending.current=true;setStatus('Повторная синхронизация…');return}remember(result[0])}
+ if(base.current){firstLogin.current=false;try{localStorage.setItem('itgirl-cloud-connected-'+id,'1');localStorage.setItem(marker,JSON.stringify(base.current))}catch{}}failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else if(base.current)setStatus('Синхронизировано');else setStatus('Сервер не подтвердил синхронизацию');
  }catch(e){failures.current++;setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false;if(pending.current){pending.current=false;window.setTimeout(()=>void sync(),failures.current?Math.min(30000,2000*failures.current):800)}}}
- useEffect(()=>{if(!session)return;const tick=()=>void sync();const timer=window.setInterval(()=>{if(!running.current)void sync()},5000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
+ useEffect(()=>{if(!session)return;const tick=()=>{if(document.visibilityState!=='hidden')void sync()};const timer=window.setInterval(()=>{if(!running.current&&document.visibilityState!=='hidden')void sync()},5000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
  useEffect(()=>{
  if(!session)return;
@@ -57,7 +59,7 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const connect=()=>{if(disposed||!auth.current||ws?.readyState===WebSocket.OPEN||ws?.readyState===WebSocket.CONNECTING)return;
  ws=new WebSocket(URL.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0');
  ws.onopen=()=>{send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'planner_state',filter:'user_id=eq.'+id}]},access_token:auth.current?.access_token});void sync();heartbeat=window.setInterval(()=>{send('heartbeat',{},'phoenix');send('access_token',{access_token:auth.current?.access_token})},25000)};
- ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='postgres_changes'){if(!running.current)void sync();}else if(m.event==='phx_reply'&&m.topic===topic&&m.payload?.response?.postgres_changes&&!running.current)void sync();if(m.event==='phx_error'||m.event==='phx_close')ws?.close()}catch{}};
+ ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='postgres_changes'){void sync();}else if(m.event==='phx_reply'&&m.topic===topic&&m.payload?.response?.postgres_changes&&!running.current)void sync();if(m.event==='phx_error'||m.event==='phx_close')ws?.close()}catch{}};
  ws.onerror=()=>ws?.close();ws.onclose=()=>{window.clearInterval(heartbeat);if(!disposed)retry=window.setTimeout(connect,1500)};
  };
  const resume=()=>{if(document.visibilityState==='visible'){connect();void sync()}};
