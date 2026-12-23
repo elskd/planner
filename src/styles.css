@@ -503,6 +503,15 @@ html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>spa
  html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button{padding-inline:9px!important;font-size:12px}
 }
 
+/* System trash uses existing theme and button tokens. */
+.trash-list{display:grid;gap:var(--task-row-gap,8px)}
+.trash-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.trash-row{display:flex;align-items:center;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:var(--ui-card-radius,8px);background:var(--card)}
+.trash-info{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.trash-info strong{font-size:14px;font-weight:500}.trash-info small{color:var(--muted);font-size:12px}
+.trash-row>.secondary{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;min-width:0}
+@media(max-width:760px){.sidebar{touch-action:pan-y pinch-zoom}}
+
 /* Shared grouped editor rows (task and habit forms). */
 .gt-group{border:1px solid var(--border);border-radius:var(--ui-field-radius);padding:0 var(--ui-field-base-padding);background:var(--card);min-width:0}.dialog .gt-group>.gt-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:8px!important;min-height:var(--ui-field-height);margin:0!important;font-size:13px;font-weight:400;min-width:0}.gt-group>*+*{border-top:1px solid var(--border)}.gt-label{display:flex;align-items:center;gap:8px;flex-shrink:0}.gt-label svg{color:var(--muted);flex-shrink:0}.dialog .gt-group .clean-field{border:0!important;padding:0!important;width:auto!important;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end}.dialog .gt-group .clean-field>button,.dialog .gt-row>button:not(.dp-switch){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:13px!important;min-width:0;color:var(--muted);justify-content:flex-end!important;gap:6px!important}.dialog .gt-row>button:not(.dp-switch){max-width:55%}
 .gt-group .gt-row>button svg{flex-shrink:0}@media(max-width:760px){.gt-group{padding:0 10px}.gt-label{gap:6px}}
