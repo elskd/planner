@@ -32,8 +32,11 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  for(const m of registry.matchAll(/key:\s*['"]([^'"]+)['"]/g))routes.push('#'+m[1]);
  assert.ok(routes.includes('#goals')&&routes.includes('#planner'),'Navigation discovery failed');
  for(const route of new Set(routes)){
- await page.goto(base+route);
+ // A hash-only navigation stays in the mounted SPA; its internal route is initialized only on reload.
+ // Force a new document per route so the screenshots actually exercise that route.
+ await page.goto(base+'?visual-audit='+encodeURIComponent(route)+route);
  await page.locator('.workspace').waitFor();
+ assert.equal(new URL(page.url()).hash,route,'Route did not mount: '+route);
  await page.evaluate(m=>document.documentElement.dataset.theme=m,mode);
  const slug=route.replace(/[^a-z0-9_-]/gi,'_');
  // Explore nested shared navigation as well as top-level tabs. Re-discover after every click.
