@@ -1,3 +1,4 @@
+import {prideVictories} from "../src/prideEntries";
 import {INITIAL,localDate} from '../src/model';
 import type {Store,Goal,Task,RegularAction,Habit} from '../src/model';
 import {calculateGoalProgress,displayProgress,metricProgress} from '../src/goalProgress';
@@ -22,3 +23,10 @@ patch({goals:[{...goal,status:'achieved',completionSnapshot:{progress:20,kr:20,a
 eq(periodBounds('week',today),{start:'2026-12-14',end:'2026-12-21'},'Monday week');eq(periodBounds('month',today),{start:'2026-12-01',end:'2027-01-01'},'month boundary');eq(regularPeriods({...action,createdAt:new Date(2026,11,1).getTime(),logs:{'2026-12-01':2,'2026-12-15':3}},today).map(p=>[p.count,p.complete]),[[3,false],[0,true],[2,true]],'completed periods and zero weeks');
 eq(metricProgress({kind:'number',start:100,target:50,value:75}),50,'decreasing metric');eq(displayProgress(99.9),99,'not rounded to complete');const result=calculateGoalProgress([{kind:'check',completed:true}],[{kind:'check',completed:false},{kind:'habit'},{kind:'regular'}],'weighted');eq(result.overall,100,'full KR overrides AP');eq(result.measurableActions,1,'habit and regular excluded');
 console.log('PASS: goal progress, calendar periods, inherited/direct links, deduplication, corrections, daily/each, inactive goals.');
+
+// Pride board is a projection of actual completed goals and independent personal records.
+const victory={id:'v',title:'Первая победа',date:today,note:'',photo:'',createdAt:at};
+const prideStore:Store={...INITIAL,prideEntries:[victory],goals:[{...goal,status:'achieved',completedAt:at-86400000},{...g2,status:'active'}]};
+eq(prideVictories(prideStore).map(v=>[v.id,v.source]),[['v','manual'],['goal:g','goal']],'pride entries sorted and filtered');
+eq(prideVictories({...prideStore,goals:[goal,g2]}).map(v=>v.id),['v'],'undo goal achievement');
+eq(prideVictories(INITIAL),[],'legacy empty store compatible');

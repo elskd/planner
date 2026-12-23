@@ -69,6 +69,24 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  await page.locator('.goal-subsections>button').nth(1).click();
  if(await page.locator('.goal-step-filter').count())await row(page,'.goal-step-filter',5);
  }
+ if(route==='#pride'){
+ await page.getByRole('button',{name:'Добавить победу'}).first().click();
+ const dialog=page.getByRole('dialog',{name:'Сохранить победу'});
+ await dialog.getByLabel('Название').fill('Победа с длинным названием для проверки переноса строки');
+ await dialog.getByLabel('Воспоминание').fill('Это тестовая запись.');
+ await page.screenshot({path:output+'/'+name+'-pride-dialog.png',fullPage:true});
+ await dialog.getByRole('button',{name:'Сохранить'}).click();
+ await page.locator('.pride-card').waitFor();
+ await page.screenshot({path:output+'/'+name+'-pride-card.png',fullPage:true});
+ await page.getByRole('button',{name:/Редактировать:/}).click();
+ await dialog.getByLabel('Название').fill('Изменённая победа');
+ await dialog.getByRole('button',{name:'Сохранить'}).click();
+ await page.getByText('Изменённая победа',{exact:true}).waitFor();
+ await page.reload();await page.getByText('Изменённая победа',{exact:true}).waitFor();
+ await page.getByRole('button',{name:/Удалить:/}).click();
+ await page.getByRole('dialog',{name:'Удалить победу'}).getByRole('button',{name:'Удалить',exact:true}).click();
+ await page.locator('.pride-empty').waitFor();
+ }
  await page.screenshot({path:output+'/'+name+'-'+slug+'.png',fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' document overflow');
  }

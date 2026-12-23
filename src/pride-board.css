@@ -1,0 +1,28 @@
+.pride-board{min-width:0;display:grid;gap:20px;container-type:inline-size}
+.pride-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
+.pride-toolbar .ui-button-02{margin:0;white-space:nowrap;min-height:var(--ui-add-height)}
+.pride-filter{display:flex;min-width:0;max-width:100%;flex-wrap:nowrap!important}
+.pride-filter>button{white-space:nowrap;min-width:0}
+.pride-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:stretch}
+.pride-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);background:var(--card);border-radius:var(--ui-card-radius)}
+.pride-photo{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.pride-card-body{display:flex;flex:1;flex-direction:column;gap:12px;padding:16px;min-width:0}
+.pride-card-head,.pride-type,.pride-actions{display:flex;align-items:center;gap:8px;min-width:0}
+.pride-card-head{justify-content:space-between}
+.pride-type{color:var(--accent-strong);font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.pride-type svg,.pride-actions,.pride-goal-link{flex-shrink:0}
+.pride-actions{gap:2px}.pride-actions button,.pride-goal-link{width:32px;height:32px;display:grid;place-items:center;color:var(--muted);border-radius:var(--ui-action-radius);padding:0}
+.pride-actions button:hover,.pride-goal-link:hover{background:var(--surface);color:var(--text)}
+.pride-card h2{font-size:18px;line-height:1.35;font-weight:600;overflow-wrap:anywhere;margin:0}
+.pride-card p{color:var(--text);font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.pride-card time{color:var(--muted);font-size:12px;margin-top:auto;padding-top:8px}
+.pride-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 20px;gap:12px;border:1px solid var(--border);border-radius:var(--ui-card-radius);background:var(--card)}
+.pride-empty>svg{color:var(--accent-strong)}.pride-empty h2{font-size:18px;margin:0}.pride-empty p{max-width:360px;line-height:1.5;font-size:13px;margin:0 0 6px;color:var(--muted)}
+.pride-dialog{max-width:460px}.pride-dialog .form-footer>button{flex:1;justify-content:center;min-height:var(--ui-field-height);margin:0}.pride-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.pride-photo-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.pride-dialog .pride-file{display:none}.pride-photo-preview{position:relative;width:min(100%,240px);border-radius:var(--ui-field-radius);overflow:hidden}.pride-photo-preview img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.pride-photo-preview button{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:32px;height:32px;background:var(--card);color:var(--text);border-radius:var(--ui-action-radius)}
+.pride-error{font-size:12px;color:#c34b4b;overflow-wrap:anywhere}.pride-delete-text{overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+@container (max-width:390px){.pride-toolbar{align-items:stretch;gap:8px}.pride-toolbar .pride-filter{width:100%;justify-content:space-between}.pride-filter>button{flex:1}.pride-toolbar .ui-button-02{justify-content:center;width:100%}.pride-card-body{padding:14px}.pride-empty{padding:32px 16px}}
+.pride-filter{align-items:center;gap:4px;padding:4px;border-radius:var(--ui-menu-radius);background:var(--surface);width:max-content;box-sizing:border-box;overflow-x:auto}
+.pride-filter>button{display:flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:13px}
+.pride-filter>button.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px #0001;font-weight:600}
+html[data-appearance="digital"] .pride-filter>button.active{background:var(--accent);color:var(--on-accent);box-shadow:none}
