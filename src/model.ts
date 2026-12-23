@@ -27,6 +27,6 @@ export type GoalCategory={id:string;name:string;order:number;collapsed?:boolean;
 export type GoalResultHistory={id:string;at:number;previous:number;value:number};
 export type GoalAction={id:string;title:string;kind:'check'|'number'|'habit'|'regular';group?:string;deadline?:string;note?:string;completed?:boolean;start?:number;target?:number;value?:number;unit?:string;plannerId?:string;habitFrequency?:Habit['frequency'];habitDays?:number[];habitFrequencyTarget?:number;regularPeriod?:RegularAction['period'];regularTarget?:number};
 export type RegularAction={id:string;title:string;category?:string;period:'day'|'week'|'month';target?:number;logs:Record<string,number>;createdAt:number;showedUpMode?:'each'|'day'|'none'};
-export type GoalLink={id:string;goalId:string;sourceType:'list'|'task'|'habit'|'regular';sourceId:string;createdAt:number};
+export type GoalLink={id:string;goalId:string;sourceType:'list'|'task'|'habit'|'regular'|'routine';sourceId:string;createdAt:number};
 export type GoalAttendance={id:string;goalId:string;sourceType:'task'|'habit'|'regular';sourceId:string;date:string;count:number;title?:string;dailyCredit?:number};
 
