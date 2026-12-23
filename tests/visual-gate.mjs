@@ -20,7 +20,7 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode});
  const page=await context.newPage();
  try{
- await page.addInitScript(a=>localStorage.setItem('itgirl-interface-style-v1',a),appearance);
+ await page.addInitScript(({appearance,mode})=>{localStorage.setItem('itgirl-interface-style-v1',appearance);const key='itgirl-foundation-v1';const data=JSON.parse(localStorage.getItem(key)||'{}');localStorage.setItem(key,JSON.stringify({...data,theme:mode}));},{appearance,mode});
  await page.goto(base);
  await page.locator('.workspace').waitFor({timeout:15000});
  // Discover navigation directly from the rendered app, not a fixed list of sections.
@@ -32,6 +32,7 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  assert.ok(routes.includes('#goals')&&routes.includes('#planner'),'Navigation discovery failed');
  for(const route of new Set(routes)){
  await page.goto(base+route);
+ await page.reload(); // Hash-only navigation does not remount the app.
  await page.locator('.workspace').waitFor();
  await page.evaluate(m=>document.documentElement.dataset.theme=m,mode);
  const slug=route.replace(/[^a-z0-9_-]/gi,'_');
