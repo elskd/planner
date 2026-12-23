@@ -12,10 +12,10 @@ async function row(page,selector,count){
  assert.ok(boxes.every(b=>b.w>0&&b.h>0&&Math.abs(b.y-boxes[0].y)<2),selector+' wraps: '+JSON.stringify(boxes));
  assert.ok(boxes.every((b,i)=>!i||b.x>=boxes[i-1].x+boxes[i-1].w-2),selector+' overlaps');
 }
-for(const [engine,launcher] of Object.entries({chromium,webkit})){
+for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine])=>!process.env.VISUAL_ENGINE||engine===process.env.VISUAL_ENGINE)){
  const browser=await launcher.launch();
  try{
- for(const appearance of ['classic','editorial','digital'])for(const mode of ['light','dark'])for(const width of [390,1024,1440]){
+ for(const appearance of ['classic','editorial','digital'])for(const mode of ['light','dark'])for(const width of (process.env.VISUAL_WIDTHS||'390,1024,1440').split(',').map(Number)){
  const name=[engine,appearance,mode,width].join('-');
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode});
  const page=await context.newPage();
