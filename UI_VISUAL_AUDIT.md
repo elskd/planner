@@ -37,3 +37,4 @@ Tested the published refinement at `b8d5652a9ddaf00dc8e1a7290b258ecea5751ffa`. G
 - Repeated task creation, deletion and undo in WebKit in all six appearance/color combinations at 390 px, using synthetic data.
 - Added a standalone development-only UI Kit composition sample; checked its layout and basic controls (tabs, segment, date entry, save and close) in all 12 configurations, including actual light/dark theme attributes.
 - TypeScript, Vite production bundling and plannerActivity tests passed. Physical iPhone, native iOS picker/keyboard, and actual account synchronization remain outside the isolated audit.
+- Classic light navigation foreground is additionally mixed with 15% of the existing text token, preserving the pink hue while improving contrast on the actual translucent navigation surface.

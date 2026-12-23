@@ -463,3 +463,8 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 .ui-date-field.is-empty:not(:focus-within)>input[type=date]::-webkit-datetime-edit{color:transparent}
 .ui-date-field:focus-within .ui-date-placeholder{visibility:hidden}
 .ui-date-field>input:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+/* The translucent Classic navigation background needs slightly more contrast
+   than the existing foreground token provides by itself. */
+:root[data-theme="light"][data-appearance="classic"] .mobile-nav button.selected{
+ color:color-mix(in srgb,var(--accent-strong) 85%,var(--text))!important
+}
