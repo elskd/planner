@@ -178,7 +178,7 @@ function NewPlannerSection({kind,onTasks,lists=[]}:{lists?:{id:string;name:strin
  const [groupDraft,setGroupDraft]=useState<string|null>(null); const [editingGroup,setEditingGroup]=useState<string|null>(null);
  const fraction=(x:Step)=>x.target?Math.min(1,(x.value||0)/x.target):x.done?1:0;
  const isEditing=!!draft&&entries.some(e=>e.id===draft.id);
- const newProject=()=>setDraft({id:uid(),title:'',description:'',start:'',end:'',steps:[],grouping:'none',groups:[],status:'idle'});
+ const newProject=()=>{flushSync(()=>setDraft({id:uid(),title:'',description:'',start:'',end:'',steps:[],grouping:'none',groups:[],status:'idle'}));document.querySelector<HTMLInputElement>('.project-modal input[placeholder="Название проекта"]')?.focus({preventScroll:true});};
  const listTagStyle=(e:Entry)=>{const color=lists.find(l=>l.id===e.listId)?.color||(!e.listId?lists.find(l=>l.name===e.category)?.color:undefined);return color?{background:`color-mix(in srgb, ${color} 24%, var(--card))`,color:`color-mix(in srgb, ${color} 65%, var(--text))`}:undefined;};
  const listLabel=(e:Entry)=>lists.find(l=>l.id===e.listId)?.name||(!e.listId?lists.find(l=>l.name===e.category)?.name:undefined)||'Без списка';
  const statusOf=(e:Entry)=>e.status??(e.steps.some(x=>x.done||(x.value||0)>0)?'progress':'idle');
