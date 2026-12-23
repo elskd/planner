@@ -38,8 +38,8 @@ export function GoalCard(props:HTMLAttributes<HTMLDivElement>){return <div {...p
 export function TaskMenu(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('tw-pop '+(props.className||'')).trim()}/>;}
 
 /** Keep subsection navigation distinct from compact view switches. */
-export function SubsectionTabs(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('tabs '+(props.className||'')).trim()}/>;}
-export function InnerSegment(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('inner-segment '+(props.className||'')).trim()}/>;}
+export function SubsectionTabs(props:HTMLAttributes<HTMLDivElement>){return <div {...props} data-ui-subsections="true" className={('tabs '+(props.className||'')).trim()}/>;}
+export function InnerSegment(props:HTMLAttributes<HTMLDivElement>){return <div {...props} data-ui-segment="true" className={('inner-segment '+(props.className||'')).trim()}/>;}
 export function ToolGroup(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('tw-tool-group '+(props.className||'')).trim()}/>;}
 export function FormGrid(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('form-grid '+(props.className||'')).trim()}/>;}
 export function FormFooter(props:HTMLAttributes<HTMLDivElement>){return <div {...props} className={('form-footer '+(props.className||'')).trim()}/>;}
