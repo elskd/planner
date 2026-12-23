@@ -468,3 +468,37 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
 :root[data-theme="light"][data-appearance="classic"] .mobile-nav button.selected{
  color:color-mix(in srgb,var(--accent-strong) 85%,var(--text))!important
 }
+
+/* Goals: shared navigation must not inherit the two-column default. */
+html body .app-shell .goals-redesign .tabs.goal-subsections {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;gap:0!important;width:100%;min-width:0;
+}
+html body .app-shell .goals-redesign .tabs.goal-subsections>button {
+  grid-column:auto!important;grid-row:1!important;min-width:0!important;width:100%!important;
+}
+html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment) {
+  display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px;
+  padding:4px;border-radius:10px;background:var(--surface);width:max-content;max-width:100%;
+  box-sizing:border-box;overflow-x:auto;
+}
+html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button {
+  flex:0 0 auto!important;display:flex!important;align-items:center;justify-content:center;
+  min-height:32px;padding:6px 12px!important;border:0!important;border-radius:7px!important;
+  background:transparent!important;color:var(--muted);white-space:nowrap;font-size:13px;
+}
+html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button.active {
+  background:var(--card)!important;color:var(--text)!important;box-shadow:0 1px 3px #0001;font-weight:600;
+}
+html[data-appearance="digital"] body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button.active {
+  background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none;
+}
+html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;
+}
+html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>span {
+  text-align:left!important;align-items:flex-start!important;justify-items:start!important;
+}
+@media(max-width:760px){
+ html body .app-shell .goals-redesign :is(.goal-status-switch>.inner-segment,.goal-step-filter.inner-segment)>button{padding-inline:9px!important;font-size:12px}
+}
