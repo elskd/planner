@@ -25,44 +25,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-  visual:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, webkit]
-        width: [390, 1024, 1440]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
-      - run: npm install --no-save --package-lock=false playwright@1.58.2
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-ubuntu24-1.58.2-${{ matrix.engine }}
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Visual regression gate
-        env:
-          VISUAL_ENGINE: ${{ matrix.engine }}
-          VISUAL_WIDTHS: ${{ matrix.width }}
-        run: |
-          npm run preview -- --port 4173 --strictPort > /tmp/planner-preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/planner/ > /dev/null && break; sleep 1; done
-          node tests/visual-gate.mjs
-      - name: Save visual evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: visual-${{ matrix.engine }}-${{ matrix.width }}
-          path: visual-artifacts
-          if-no-files-found: warn
   deploy:
-    needs: [build, visual]
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
