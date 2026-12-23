@@ -31,7 +31,12 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  async function sync(){if(blocked.current||!auth.current)return;if(!navigator.onLine){setStatus('Нет интернета — изменения сохранены на устройстве');return}if(running.current){pending.current=true;return;}running.current=true;setStatus('Синхронизация…');const id=auth.current.user.id;try{
  let s=auth.current;if(!Number.isFinite(s.expires_at)||s.expires_at<Date.now()/1000+120){setStatus('Синхронизация: авторизация…');s=saveSession(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token}))}
  const path='/rest/v1/planner_state?user_id=eq.'+encodeURIComponent(id);
- setStatus('Синхронизация: получение данных…');const rows:Row[]=await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
+ setStatus('Синхронизация: получение данных…');const markerKey='itgirl-cloud-base-'+id;
+ if(!base.current){try{const saved=JSON.parse(localStorage.getItem(markerKey)||'null');if(saved?.data&&Number.isFinite(saved.revision))base.current=saved}catch{}}
+ const versions=await request(path+'&select=revision','GET',undefined,s.access_token);
+ if(!Array.isArray(versions))throw Error('Не удалось получить версию данных');
+ const known=base.current;
+ const rows:Row[]=known&&versions[0]?.revision===known.revision?[known]:await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
  if(!Array.isArray(rows))throw Error('Некорректный ответ сервера синхронизации');const remote=rows[0];if(remote&&(!remote.data||typeof remote.data!=='object'||!Number.isFinite(remote.revision)))throw Error('Некорректные данные на сервере — локальные данные сохранены');setStatus('Синхронизация: объединение данных…');const local=current.current;
  const marker='itgirl-cloud-base-'+id;
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=saved?.data&&Number.isFinite(saved.revision)?saved:null}catch{}}
