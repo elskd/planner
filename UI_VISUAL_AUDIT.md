@@ -1,0 +1,20 @@
+# Visual audit — 23.12.2026
+Baseline: `fa5e36d842b4ad4a06f08970c572074886e91544`. This is a refinement, not a new design approval.
+
+## Coverage
+- Chromium, locally built app, isolated synthetic data, all external communication blocked. No user account, actual planner records, or synchronization endpoints used.
+- Classic, Paper Planner (editorial), Digital Editorial: 390 × 844 and 1440 × 900 in light mode. 19 views per configuration: Today, planner tasks/projects/habits/planning/regular/routines, calendar, goals, notes, 12 Week Year, challenges, character and Becoming Her, settings, inbox, completed, overdue, task list. Both empty and seeded states; basic screenshots plus five creation forms (task, habit, project, routine, goal).
+- Targeted dark-mode checks at 320 × 700 and 1024 × 768: tasks, projects, goals, completed, character including goal/project forms.
+- Actual screenshots and element geometry, compared with baseline. Offscreen planning carousel slides are deliberately clipped and not treated as viewport overflow.
+
+## Repairs
+- Completed tasks: constrained grid sizing to viewport, preserved delete action and swipe behavior. On narrow screens bounded metadata so task names retain more room.
+- One shared rule for Planner and Character subsection tabs. Paper Planner active state now uses its blue accent rather than pink. Digital keeps its pink folder treatment; classic keeps underline. Responsive labels and icons use real planner width, including with dashboard and sidebar open. At extremely narrow widths icons stack above labels without creating a second navigation row.
+- Narrow task cards collapse to one column rather than overflowing; weekday ordering maintained; statistics align their numbers.
+- Digital: compact existing actions for new routine, habit statistics, challenge / cycle / Becoming Her rules opt into UI Kit 02. Not a global add-link replacement; ID 03 placements unchanged. Other appearances retain their existing button treatment.
+- Goal description and character XP date use theme surfaces, matching existing field boundaries; no changes to goal layout, input semantics, or date behavior.
+
+## Validation / limits
+- TypeScript and Vite production bundling, existing plannerActivity tests passed. Local full npm build's icon pre-step could not complete because host ImageMagick lacked its SVG delegate; existing checked-in icons retained. Actual CI build and Pages deployment must be checked separately.
+- Isolated interaction test: create task, delete completed task and undo at mobile and desktop sizes in all three appearances; desktop filter popover opens and dismisses on pointer exit.
+- No changes to data model, persistence, synchronization, task/goal calculations or approved screen composition. External Google Fonts were not loaded in offline screenshots. Real iOS Safari, signed-in accounts, and complete dark-mode screen-by-screen visual equivalence were not verified.

@@ -6,6 +6,11 @@ export function AddActionButton({className='',type='button',...props}:ButtonHTML
  return <button {...props} type={type} className={('add-link ui-button-03 '+className).trim()}/>;
 }
 
+/** Existing compact action; legacy classes preserve the classic and paper appearances. */
+export function CompactActionButton({className='',type='button',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
+ return <button {...props} type={type} className={('add-link ui-button-02 '+className).trim()}/>;
+}
+
 /** Shared existing primary/secondary action; native submit semantics are preserved. */
 export function ActionButton({variant,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant:'primary'|'secondary'}){
  return <button {...props} className={(variant+' '+className).trim()}/>;

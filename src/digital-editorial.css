@@ -64,3 +64,18 @@ html[data-appearance="digital"] .planner-content .inner-segment button.active{ba
 html[data-appearance="digital"] .planner-content :is(.tw-top,.tw-toolbar){min-width:0}
 html[data-appearance="digital"] .planner-content :is(.tw-period,.tw-pop){background:var(--card);border-color:var(--border);border-radius:7px}
 html[data-appearance="digital"] .planner-content .tw-pop{color:var(--text)}
+
+/* Explicit approved compact actions; do not globally replace add-link or expand ID 03. */
+html[data-appearance="digital"] button.ui-button-02{
+ display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:var(--ui-action-gap);
+ width:fit-content;max-width:100%;min-height:var(--ui-add-height);padding:var(--ui-add-padding);
+ border:1px solid var(--border);border-radius:var(--ui-action-radius);background:var(--card);
+ color:var(--text);font-size:var(--ui-add-font-size);font-weight:500;text-decoration:none
+}
+html[data-appearance="digital"] button.ui-button-02:hover{background:var(--surface)}
+html[data-appearance="digital"] button.ui-button-02:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+/* Keep the approved pink folder tabs for Digital only. */
+html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>button.active{
+ background:var(--accent)!important;color:#151515!important;border-radius:6px 6px 0 0!important
+}
+html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>button.active svg{color:#a65e80}
