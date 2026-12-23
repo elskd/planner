@@ -21,21 +21,45 @@ for(const [engine,launcher] of Object.entries({chromium,webkit})){
  const page=await context.newPage();
  try{
  await page.addInitScript(a=>localStorage.setItem('itgirl-interface-style-v1',a),appearance);
- await page.goto(base+'#goals');
- await page.locator('.goal-subsections').waitFor({timeout:15000});
- // Force theme for isolated geometry checks; no personal storage or credentials.
+ await page.goto(base);
+ await page.locator('.workspace').waitFor({timeout:15000});
+ // Discover navigation directly from the rendered app, not a fixed list of sections.
+ const routes=await page.evaluate(()=>Array.from(new Set(Array.from(document.querySelectorAll('a[href^="#"]')).map(a=>a.getAttribute('href')).filter(h=>h&&h.length>1))));
+ // The app also uses button-based navigation; derive its static route registry from source.
+ const source=await import('node:fs/promises').then(fs=>fs.readFile('src/App.tsx','utf8'));
+ const registry=source.match(/const NAV[^\n]+/g)?.[0]||'';
+ for(const m of registry.matchAll(/key:\s*['"]([^'"]+)['"]/g))routes.push('#'+m[1]);
+ assert.ok(routes.includes('#goals')&&routes.includes('#planner'),'Navigation discovery failed');
+ for(const route of new Set(routes)){
+ await page.goto(base+route);
+ await page.locator('.workspace').waitFor();
  await page.evaluate(m=>document.documentElement.dataset.theme=m,mode);
- await page.screenshot({path:output+'/'+name+'-goals.png',fullPage:true});
- await row(page,'.goal-subsections',3);
+ const slug=route.replace(/[^a-z0-9_-]/gi,'_');
+ const groups=page.locator('.workspace .tabs');
+ const groupCount=await groups.count();
+ for(let g=0;g<groupCount;g++){
+ const group=groups.nth(g);
+ if(!await group.isVisible())continue;
+ const buttons=group.locator(':scope > button');
+ const count=await buttons.count();
+ if(!count)continue;
+ for(let b=0;b<count;b++){
+ await buttons.nth(b).click();
+ const boxes=await buttons.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+ assert.ok(boxes.every(v=>v.w>0&&v.h>0&&Math.abs(v.y-boxes[0].y)<2),route+' subsection wraps '+JSON.stringify(boxes));
+ await page.screenshot({path:output+'/'+name+'-'+slug+'-'+g+'-'+b+'.png',fullPage:true});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' document overflow');
+ }
+ }
+ if(route==='#goals'){
+ await page.locator('.goal-subsections>button').first().click();
  await row(page,'.goal-status-switch>.inner-segment',3);
  await page.locator('.goal-subsections>button').nth(1).click();
- await page.screenshot({path:output+'/'+name+'-steps.png',fullPage:true});
- await row(page,'.goal-subsections',3);
  if(await page.locator('.goal-step-filter').count())await row(page,'.goal-step-filter',5);
- await page.locator('.goal-subsections>button').nth(2).click();
- await page.screenshot({path:output+'/'+name+'-wins.png',fullPage:true});
- await row(page,'.goal-subsections',3);
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'document overflow');
+ }
+ await page.screenshot({path:output+'/'+name+'-'+slug+'.png',fullPage:true});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' document overflow');
+ }
  }catch(e){errors.push(name+': '+e.message);await page.screenshot({path:output+'/'+name+'-failure.png',fullPage:true}).catch(()=>{});}
  finally{await context.close();}
  }
