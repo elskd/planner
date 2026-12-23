@@ -20,7 +20,8 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode});
  const page=await context.newPage();
  try{
- await page.addInitScript(a=>localStorage.setItem('itgirl-interface-style-v1',a),appearance);
+ await context.route('https://*.supabase.co/**',r=>r.abort());
+ await page.addInitScript(({appearance,mode})=>{localStorage.setItem('itgirl-interface-style-v1',appearance);localStorage.setItem('itgirl-foundation-v1',JSON.stringify({tasks:[],habits:[],folders:[],lists:[],theme:mode,accent:'#F4CEDD',size:'normal',density:'normal'}));localStorage.setItem('itgirl-cloud-session',JSON.stringify({access_token:'fixture',refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:'fixture',email:'fixture@example.invalid'}}))},{appearance,mode});
  await page.goto(base);
  await page.locator('.workspace').waitFor({timeout:15000});
  // Discover navigation directly from the rendered app, not a fixed list of sections.
