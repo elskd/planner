@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import ts from 'typescript';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../src/cloud.ts',import.meta.url),'utf8');
+const start=source.indexOf('const canonical=');
+const end=source.indexOf('export function useCloud');
+assert.ok(start>=0&&end>start);
+const code=ts.transpileModule(source.slice(start,end),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+vm.runInNewContext(code+"const a={id:'a',title:'old',done:false}, b={id:'b'}, c={id:'c'}; const tests=[['independent additions',[],[b],[c],[b,c]],['remote deletion',[a],[{...a,title:'new'}],[],[]],['local deletion',[a],[],[{...a,title:'new'}],[]],['independent edits',[a],[{...a,title:'new'}],[{...a,done:true}],[{...a,title:'new',done:true}]],['unchanged local',[a],[a],[b],[b]],['same addition',[],[b],[b],[b]]]; for(const [name,base,local,remote,expected] of tests){if(!same(merge(base,local,remote),expected))throw Error(name); }",{});
+console.log('Six sync merge regression tests passed');
