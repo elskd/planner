@@ -1,7 +1,7 @@
 import {FormInput, ActionButton, FormFooter} from './ui';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Check,ChevronDown,GripVertical,List,Moon,Plus,Sunrise,Trash2,X} from 'lucide-react';
+import {Check,ChevronDown,GripVertical,List,Plus,Trash2,X} from 'lucide-react';
 import type {Routine,TaskList} from './model';
 import {uid} from './model';
 import './routine-editor.css';
@@ -9,7 +9,7 @@ import './routine-editor.css';
 const WEEK=[1,2,3,4,5,6,0];
 const DAY_NAMES=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 
-export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}:{routine:Routine;lists:TaskList[];isExisting:boolean;onSave:(routine:Routine)=>void;onClose:()=>void;onDelete:()=>void}){
+export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete,iconPicker:IconPicker}:{iconPicker:React.ComponentType<{value:string;onChange:(v:string)=>void}>;routine:Routine;lists:TaskList[];isExisting:boolean;onSave:(routine:Routine)=>void;onClose:()=>void;onDelete:()=>void}){
  const [draft,setDraft]=useState<Routine>(()=>({...routine,items:routine.items.map(item=>({...item}))}));
  const [menu,setMenu]=useState<'icon'|'list'|null>(null);
  const [dragging,setDragging]=useState<string|null>(null);
@@ -17,7 +17,6 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
  const nameId='routine-title-'+routine.id;
  const selectedList=lists.find(l=>l.id===draft.listId);
  const set=(p:Partial<Routine>)=>setDraft(d=>({...d,...p}));
- const Icon=draft.icon==='night'?Moon:Sunrise;
  const schedule=draft.days.length===7?'Каждый день':draft.days.length===0?'Не выбрано':WEEK.filter(d=>draft.days.includes(d)).map(d=>DAY_NAMES[WEEK.indexOf(d)]).join(', ');
  const move=(from:string,to:string)=>setDraft(d=>{
    const a=d.items.findIndex(i=>i.id===from),b=d.items.findIndex(i=>i.id===to);
@@ -38,10 +37,7 @@ export function RoutineEditor({routine,lists,isExisting,onSave,onClose,onDelete}
    <form ref={container} className="dialog routine-dialog" role="dialog" aria-modal="true" aria-labelledby="routine-heading" onPointerMove={e=>{const from=dragId.current;if(!from)return;const next=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-routine-action]')?.dataset.routineAction;if(next&&next!==from)move(from,next)}} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onSubmit={e=>{e.preventDefault();if(!draft.title.trim())return;onSave({...draft,title:draft.title.trim(),listId:selectedList?.id,items:draft.items.filter(i=>i.title.trim()).map(i=>({...i,title:i.title.trim()}))})}}>
      <div className="dialog-top routine-heading"><h2 id="routine-heading">{isExisting?'Редактировать рутину':'Новая рутина'}</h2><button type="button" className="routine-close" aria-label="Закрыть" onClick={onClose}><X size={19}/></button></div>
      <div className="routine-name-row">
-       <div className="routine-menu-wrap routine-icon-wrap" onPointerLeave={closeOnLeave}>
-         <button type="button" className="routine-icon" aria-label="Выбрать иконку" aria-expanded={menu==='icon'} onClick={()=>setMenu(m=>m==='icon'?null:'icon')}><Icon size={24} strokeWidth={1.8}/></button>
-         {menu==='icon'&&<div className="routine-menu" role="group" aria-label="Иконки рутины">{([{id:'morning',label:'Утро',Icon:Sunrise},{id:'night',label:'Вечер',Icon:Moon}] as const).map(option=><button type="button" key={option.id} className={draft.icon===option.id?'selected':''} onClick={()=>{set({icon:option.id});setMenu(null)}}><option.Icon size={16}/><span>{option.label}</span>{draft.icon===option.id&&<Check size={16}/>}</button>)}</div>}
-       </div>
+       <IconPicker value={draft.icon==="morning"?"icon:Sunrise":draft.icon==="night"?"icon:Moon":draft.icon} onChange={icon=>set({icon})}/>
        <label className="routine-label" htmlFor={nameId}>Название<FormInput id={nameId} required value={draft.title} placeholder="Название рутины" onChange={e=>set({title:e.target.value})}/></label>
      </div>
      <div className="routine-list-field">
