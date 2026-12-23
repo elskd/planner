@@ -8,7 +8,7 @@ import {reconcileActivity,linkedGoals,taskGoalIds,setSourceGoals,totalAttendance
 import {useCloud} from './cloud';
 import * as HabitIcons from 'lucide-react';
 import { createPortal,flushSync } from 'react-dom';
-import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useMemo,useRef,useState,useCallback } from 'react';
 import type { FormEvent } from 'react';
 import { Zap, Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, Droplets, Sparkles, Flag, Tag, Maximize2, Minimize2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -61,7 +61,7 @@ const COLORS=['#F4CEDD','#F7D8EC','#F2BBD2','#E2D6F5','#C8DDD4','#C9DDF5','#F2D8
 const pretty=(d:Date,opts:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat('ru-RU',opts).format(d);
 function Blank({title,body}:{title:string;body:string}){return <div className="blank"><h2>{title}</h2><p>{body}</p></div>}
 const TASK_ROW_GAP=6;
-function useTaskReorder(ref:React.RefObject<HTMLDivElement>,enabled:boolean,onReorder:((id:string,target:string)=>void)|undefined,blocked:React.MutableRefObject<number>){
+function useTaskReorder(ref:React.RefObject<HTMLDivElement | null>,enabled:boolean,onReorder:((id:string,target:string)=>void)|undefined,blocked:React.MutableRefObject<number>){
  useEffect(()=>{const el=ref.current;if(!el||!enabled||!onReorder)return;let timer=0,active=false,startX=0,startY=0,dy=0,target='',siblings:HTMLElement[]=[],rects:DOMRect[]=[],index=0,frame=0;
  const reset=()=>{window.clearTimeout(timer);cancelAnimationFrame(frame);for(const n of siblings){n.style.transition='';n.style.transform='';n.style.zIndex='';n.style.willChange='';n.style.filter=''}active=false;siblings=[]};
  const begin=(x:number,y:number,node:EventTarget|null)=>{if(!(node instanceof Element)||!node.closest('.task-body'))return;startX=x;startY=y;timer=window.setTimeout(()=>{siblings=Array.from(el.parentElement?.children||[]).filter((n):n is HTMLElement=>n instanceof HTMLElement&&n.matches('.task-swipe-shell'));index=siblings.indexOf(el);if(index<0)return;rects=siblings.map(n=>n.getBoundingClientRect());active=true;target=el.dataset.taskId||'';el.style.zIndex='20';el.style.filter='drop-shadow(0 5px 8px #0002)';for(const n of siblings){n.style.willChange='transform';n.style.transition=n===el?'none':'transform 220ms cubic-bezier(.2,.8,.2,1)'}},350)};
