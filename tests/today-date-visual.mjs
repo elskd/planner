@@ -17,15 +17,15 @@ for(const [name,launcher] of Object.entries({chromium,webkit}).filter(([n])=>!pr
    await page.goto('http://127.0.0.1:4173/planner/#today');await page.locator('.workspace').waitFor();
    const heading=page.locator('.page-heading'),trigger=heading.getByRole('button',{name:'Выбрать день'});await trigger.click();
    const picker=page.getByRole('dialog',{name:'Выбрать день'});await picker.waitFor();const bounds=await picker.boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=901,id+' picker overflow');
-   await page.screenshot({path:out+'/'+id+'-open.png',fullPage:true});
+   await page.screenshot({path:out+'/'+id+'-open.png',fullPage:false});
    const expected=prev.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});const day=picker.getByRole('button',{name:expected,exact:true});
    if(!await day.count()){await picker.getByRole('button',{name:'Предыдущий месяц'}).click()}
    await day.click();await picker.waitFor({state:'hidden'});
    assert.ok(await page.locator('.task-swipe-shell[data-task-id="yesterday-test"]').count());assert.equal(await page.locator('.task-swipe-shell[data-task-id="today-test"]').count(),0);
-   const reset=heading.getByRole('button',{name:'Сегодня',exact:true});assert.equal(await reset.locator('svg').count(),1);await page.screenshot({path:out+'/'+id+'-selected.png',fullPage:true});await reset.click();
+   const reset=heading.getByRole('button',{name:'Сегодня',exact:true});assert.equal(await reset.locator('svg').count(),1);await page.screenshot({path:out+'/'+id+'-selected.png',fullPage:false});await reset.click();
    assert.ok(await page.locator('.task-swipe-shell[data-task-id="today-test"]').count());assert.equal(await page.locator('.task-swipe-shell[data-task-id="yesterday-test"]').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),id+' document overflow');
-  }catch(e){await page.screenshot({path:out+'/'+id+'-failure.png',fullPage:true}).catch(()=>{});throw e}finally{await context.close()}
+  }catch(e){await page.screenshot({path:out+'/'+id+'-failure.png',fullPage:false}).catch(()=>{});throw e}finally{await context.close()}
  }}finally{await browser.close()}
 }
 console.log('Today date selector passed visual geometry and navigation checks');
