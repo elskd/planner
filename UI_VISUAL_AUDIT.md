@@ -29,3 +29,11 @@ Tested the published refinement at `b8d5652a9ddaf00dc8e1a7290b258ecea5751ffa`. G
 - WebKit local interaction checks passed in all six appearance/color combinations: task creation, deletion from Completed, and undo restoring the task. Chromium reported no page errors on the dark-mode pass. WebKit emitted only access-control errors for the deliberately isolated synthetic cloud session; actual account/cloud sync was not tested.
 - Observations retained without changing approved styles: pale pink active mobile navigation icon has low contrast against the light background in Classic and Digital with the tested pink accent; empty native date fields in goal creation appear blank in WebKit rather than showing Chromium's native date placeholder. No new interface or data changes were made in this follow-up.
 - Remaining limitations: physical iPhone, native iOS keyboard/date picker and device-specific safe-area behavior, real user connection/account and sync were not exercised. This is coverage of the enumerated screen and form states, not exhaustive testing of every possible data state or feature.
+
+## Follow-up repairs
+- Classic and Digital Editorial light-mode active bottom navigation uses the existing stronger accent foreground instead of the pastel fill; Paper Planner and dark modes retain their prior treatment.
+- Both optional goal dates reuse FormDateInput: an empty unfocused field now shows “Выбрать дату” in WebKit. Native input semantics, optional values and persistence are unchanged.
+- WebKit WPE: 12 configurations (three appearances, two color modes, 390/1440 px); tested empty date hints, fill/clear, save and reload persistence and active mobile navigation computed colors. Reviewed mobile screenshots.
+- Repeated task creation, deletion and undo in WebKit in all six appearance/color combinations at 390 px, using synthetic data.
+- Added a standalone development-only UI Kit composition sample; checked its layout and basic controls (tabs, segment, date entry, save and close) in all 12 configurations, including actual light/dark theme attributes.
+- TypeScript, Vite production bundling and plannerActivity tests passed. Physical iPhone, native iOS picker/keyboard, and actual account synchronization remain outside the isolated audit.

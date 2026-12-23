@@ -442,3 +442,24 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
  .tw-grid.weekday-pairs>.tw-week-placeholder{display:none}
 }
 .task-workspace .tw-stat{display:flex;flex-direction:column;justify-content:space-between}
+
+/* Use the established saturated accent for foreground icons, not the pastel fill.
+   Paper Planner uses a filled selection of its own; dark modes stay unchanged. */
+:root[data-theme="light"]:is([data-appearance="classic"],[data-appearance="digital"]) .mobile-nav button.selected{
+ color:var(--accent-strong)!important
+}
+
+/* Shared optional date field retains the native control and label.
+   Hint overlays only an empty, unfocused field; no synthetic date is stored. */
+.ui-date-field{position:relative;display:block;min-width:0;width:100%}
+.goal-edit-form .ui-date-field>input[type=date]{
+ min-height:var(--ui-field-height);padding:var(--ui-field-padding);
+ border-radius:var(--ui-field-radius);text-align:left
+}
+.ui-date-placeholder{
+ position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);
+ color:var(--muted);font:inherit;pointer-events:none;white-space:nowrap;max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis
+}
+.ui-date-field.is-empty:not(:focus-within)>input[type=date]::-webkit-datetime-edit{color:transparent}
+.ui-date-field:focus-within .ui-date-placeholder{visibility:hidden}
+.ui-date-field>input:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}

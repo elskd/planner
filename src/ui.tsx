@@ -24,6 +24,13 @@ export function DialogHeader({children,onClose,iconSize=18}:{children:ReactNode;
 
 /** Native form controls retain browser semantics and the approved contextual CSS. */
 export function FormInput(props:InputHTMLAttributes<HTMLInputElement>){return <input {...props}/>;}
+/** Optional controlled date input: visible hint without relying on native date placeholders. */
+export function FormDateInput({value,placeholder='Выбрать дату',...props}:Omit<InputHTMLAttributes<HTMLInputElement>,'type'|'value'|'defaultValue'>&{value:string}){
+ return <span className={'ui-date-field'+(!value?' is-empty':'')}>
+  <FormInput {...props} type="date" value={value}/>
+  {!value&&<span className="ui-date-placeholder" aria-hidden="true">{placeholder}</span>}
+ </span>;
+}
 export function FormTextarea(props:TextareaHTMLAttributes<HTMLTextAreaElement>){return <textarea {...props}/>;}
 
 export function ProjectCard(props:HTMLAttributes<HTMLElement>){return <section {...props} className={('project-card '+(props.className||'')).trim()}/>;}

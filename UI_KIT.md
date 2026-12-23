@@ -27,3 +27,8 @@ Catalog approved. ID 03 implemented as AddActionButton in src/ui.tsx at the four
 
 ## 23.12.2026 visual refinement
 CompactActionButton preserves the legacy add-link class and marks the approved compact ID 02 styling for the checked Digital Editorial actions (routine, habit statistics, new challenge/cycle/rule). Existing ID 03 placements are unchanged. Shared subsection styles live in styles.css with isolated theme overrides and adapt to the available planner column width. See [UI_VISUAL_AUDIT.md](UI_VISUAL_AUDIT.md) for coverage, confirmed fixes and verification limits.
+
+## Optional date fields
+Use controlled `FormDateInput` in goal creation/editing. It preserves the native date picker and empty string value, displays a theme-aware “Выбрать дату” hint only when empty and unfocused, and keeps the existing visible label. Do not initialize optional dates just to display a placeholder.
+
+Development-only component composition example: run `npm run dev` and open `/planner/tests/ui-kit-preview.html?appearance=classic&mode=light`. Appearance options are classic, editorial, digital; mode options are light and dark. This sample has isolated in-memory test data and is not included in the production entry point.
