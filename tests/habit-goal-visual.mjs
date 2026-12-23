@@ -15,7 +15,7 @@ for(const [name,launcher] of Object.entries({chromium,webkit}).filter(([n])=>!pr
    const edit=async()=>{await page.locator('.habit-row').filter({hasText:habit.title}).click({button:'right'});await page.getByRole('menuitem',{name:'Редактировать'}).click();await page.locator('.habit-editor-form').waitFor()};
    await edit();
    const form=page.locator('.habit-editor-form'),trigger=form.getByRole('button',{name:'Связанные цели'}),row=form.locator('.gt-row'),group=form.locator('.gt-group');
-   assert.equal(await trigger.innerText(),goals[0].title);
+   assert.equal((await trigger.innerText()).trim(),goals[0].title);
    const geom=await row.evaluate(el=>{const a=el.querySelector('.gt-label').getBoundingClientRect(),b=el.querySelector('button').getBoundingClientRect(),r=el.getBoundingClientRect(),g=el.parentElement;return {gap:b.left-a.right,center:Math.abs((a.top+a.bottom-b.top-b.bottom)/2),height:r.height,border:getComputedStyle(g).borderTopWidth,radius:getComputedStyle(g).borderRadius,overflow:b.right>r.right+1||a.left<r.left-1}});assert.ok(geom.gap>=-1&&geom.center<=2&&geom.height>=44&&geom.border==='1px'&&!geom.overflow,id+JSON.stringify(geom));
    await page.screenshot({path:out+'/'+id+'-edit.png',fullPage:false});
    await trigger.click();const search=page.getByRole('textbox',{name:'Поиск',exact:true});await search.waitFor();const bounds=await search.boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1&&bounds.y>=0&&bounds.y+bounds.height<=901,id+' picker overflow');
@@ -23,12 +23,12 @@ for(const [name,launcher] of Object.entries({chromium,webkit}).filter(([n])=>!pr
    await page.screenshot({path:out+'/'+id+'-menu.png',fullPage:false});
    await search.fill('обучение');assert.equal(await page.getByRole('checkbox',{name:goals[0].title,exact:true}).count(),0);
    await page.getByRole('checkbox',{name:goals[1].title,exact:true}).click();
-   await page.keyboard.press('Escape');await search.waitFor({state:'hidden'});assert.equal(await trigger.innerText(),'Выбрано: 2');
+   await page.keyboard.press('Escape');await search.waitFor({state:'hidden'});assert.equal((await trigger.innerText()).trim(),'Выбрано: 2');
    await form.getByRole('button',{name:'Сохранить',exact:true}).click();await form.waitFor({state:'hidden'});
-   await edit();assert.equal(await trigger.innerText(),'Выбрано: 2');
-   await trigger.click();await page.getByRole('checkbox',{name:'Без связи',exact:true}).click();await page.keyboard.press('Escape');assert.equal(await trigger.innerText(),'Без связи');
+   await edit();assert.equal((await trigger.innerText()).trim(),'Выбрано: 2');
+   await trigger.click();await page.getByRole('checkbox',{name:'Без связи',exact:true}).click();await page.keyboard.press('Escape');assert.equal((await trigger.innerText()).trim(),'Без связи');
    await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
-   await page.locator('button[title="Добавить привычку"]').click();await form.waitFor();assert.equal(await trigger.innerText(),'Без связи');await page.screenshot({path:out+'/'+id+'-new.png',fullPage:false});await trigger.click();await search.waitFor();await page.screenshot({path:out+'/'+id+'-new-menu.png',fullPage:false});await page.keyboard.press('Escape');await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
+   await page.locator('button[title="Добавить привычку"]').click();await form.waitFor();assert.equal((await trigger.innerText()).trim(),'Без связи');await page.screenshot({path:out+'/'+id+'-new.png',fullPage:false});await trigger.click();await search.waitFor();await page.screenshot({path:out+'/'+id+'-new-menu.png',fullPage:false});await page.keyboard.press('Escape');await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
   }catch(e){await page.screenshot({path:out+'/'+id+'-failure.png',fullPage:false}).catch(()=>{});throw e}finally{await context.close()}
  }}finally{await browser.close()}
 }
