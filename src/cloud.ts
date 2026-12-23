@@ -5,7 +5,21 @@ const URL='https://eopfslthvgtlplmonqsh.supabase.co', KEY="sb_publishable_n1S6kF
 type Session={access_token:string;refresh_token:string;expires_at:number;expires_in:number;user:{id:string;email:string}};
 type Row={data:Store;revision:number};
 function readSession():Session|null{try{const s=JSON.parse(localStorage.getItem(SESSION)||'null');return s?.user?.id&&s.access_token&&s.refresh_token?s:null}catch{return null}}
-async function request(path:string,method='GET',body?:unknown,token?:string,prefer?:string){const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),45000);try{const r=await fetch(URL+path,{method,signal:controller.signal,cache:'no-store',headers:{apikey:KEY,...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const raw=await r.text();let data:any=null;if(raw){try{data=JSON.parse(raw)}catch{throw Error('Некорректный ответ сервера')}}if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||'Ошибка соединения '+r.status);if(data===null&&method!=='POST'&&method!=='DELETE')throw Error('Сервер вернул пустой или некорректный ответ');return data}catch(e){if(controller.signal.aborted)throw Error('Сервер не ответил за 45 секунд: '+method+' '+(path.startsWith('/auth')?'авторизация':'данные'));throw e}finally{window.clearTimeout(timeout)}}
+async function request(path:string,method='GET',body?:unknown,token?:string,prefer?:string){
+ return new Promise<any>((resolve,reject)=>{
+ const xhr=new XMLHttpRequest();
+ xhr.open(method,URL+path,true);xhr.timeout=30000;
+ xhr.setRequestHeader('apikey',KEY);
+ if(body!==undefined)xhr.setRequestHeader('Content-Type','application/json');
+ if(token)xhr.setRequestHeader('Authorization','Bearer '+token);
+ if(prefer)xhr.setRequestHeader('Prefer',prefer);
+ xhr.onload=()=>{try{const data=xhr.responseText?JSON.parse(xhr.responseText):null;if(xhr.status<200||xhr.status>=300)throw Error(data?.msg||data?.message||data?.error_description||'Ошибка соединения '+xhr.status);if(data===null&&method!=='POST'&&method!=='DELETE')throw Error('Пустой ответ сервера');resolve(data)}catch(e){reject(e)}};
+ xhr.onerror=()=>reject(Error('Ошибка сетевого соединения: '+method));
+ xhr.ontimeout=()=>reject(Error('Сервер не ответил за 30 секунд: '+method));
+ xhr.onabort=()=>reject(Error('Запрос прерван: '+method));
+ xhr.send(body===undefined?null:JSON.stringify(body));
+ });
+}
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
 const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function merge(b:unknown,l:unknown,r:unknown):unknown{
