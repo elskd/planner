@@ -15,9 +15,9 @@ function merge(b:unknown,l:unknown,r:unknown):unknown{
  if((b===undefined||Array.isArray(b))&&Array.isArray(l)&&Array.isArray(r)&&[...(Array.isArray(b)?b:[]),...l,...r].every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
  const ids=new Set([...l,...r].map(x=>x.id));return [...ids].map(id=>merge((Array.isArray(b)?b:[]).find(x=>x.id===id),l.find(x=>x.id===id),r.find(x=>x.id===id))).filter(x=>x!==undefined);
  }
- if(Array.isArray(b)&&Array.isArray(l)&&Array.isArray(r)&&[...b,...l,...r].every(x=>typeof x==='string')){const before=new Set(b),left=new Set(l),right=new Set(r);return [...new Set([...l,...r])].filter(x=>!before.has(x)||left.has(x)&&right.has(x));}
- if([b,l,r].every(x=>x!==null&&typeof x==='object'&&!Array.isArray(x))){
- const bb=b as Record<string,unknown>,ll=l as Record<string,unknown>,rr=r as Record<string,unknown>;
+ if((b===undefined||Array.isArray(b))&&Array.isArray(l)&&Array.isArray(r)&&[...(Array.isArray(b)?b:[]),...l,...r].every(x=>typeof x==='string')){const before=new Set(Array.isArray(b)?b:[]),left=new Set(l),right=new Set(r);return [...new Set([...l,...r])].filter(x=>!before.has(x)||left.has(x)&&right.has(x));}
+ if((b===undefined||b===null||typeof b==='object'&&!Array.isArray(b))&&[l,r].every(x=>x!==null&&typeof x==='object'&&!Array.isArray(x))){
+ const bb=(b??{}) as Record<string,unknown>,ll=l as Record<string,unknown>,rr=r as Record<string,unknown>;
  return Object.fromEntries([...new Set([...Object.keys(bb),...Object.keys(ll),...Object.keys(rr)])].map(k=>[k,merge(bb[k],ll[k],rr[k])]).filter(([,v])=>v!==undefined));
  }
  return l;
