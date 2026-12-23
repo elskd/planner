@@ -28,7 +28,7 @@ for(const [name,launcher] of Object.entries({chromium,webkit}).filter(([n])=>!pr
    await edit();assert.equal(await trigger.innerText(),'Выбрано: 2');
    await trigger.click();await page.getByRole('checkbox',{name:'Без связи',exact:true}).click();await page.keyboard.press('Escape');assert.equal(await trigger.innerText(),'Без связи');
    await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
-   await page.locator('.habit-list').getByRole('button',{name:'Добавить привычку',exact:true}).click();await form.waitFor();assert.equal(await trigger.innerText(),'Без связи');await page.screenshot({path:out+'/'+id+'-new.png',fullPage:false});await trigger.click();await search.waitFor();await page.screenshot({path:out+'/'+id+'-new-menu.png',fullPage:false});await page.keyboard.press('Escape');await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
+   await page.locator('button[title="Добавить привычку"]').click();await form.waitFor();assert.equal(await trigger.innerText(),'Без связи');await page.screenshot({path:out+'/'+id+'-new.png',fullPage:false});await trigger.click();await search.waitFor();await page.screenshot({path:out+'/'+id+'-new-menu.png',fullPage:false});await page.keyboard.press('Escape');await form.getByRole('button',{name:'Отмена',exact:true}).click();await form.waitFor({state:'hidden'});
   }catch(e){await page.screenshot({path:out+'/'+id+'-failure.png',fullPage:false}).catch(()=>{});throw e}finally{await context.close()}
  }}finally{await browser.close()}
 }
