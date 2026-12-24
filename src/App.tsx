@@ -632,7 +632,7 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
 .editorial-today .today-task-group{display:flow-root;min-width:0}
 .editorial-today .today-task-group+.today-task-group{margin-top:16px}
 .editorial-today .today-task-group-label{font-size:13px;font-weight:600;line-height:1.4;color:var(--muted);margin:0 0 8px}
-.editorial-today .today-task-main .priority.p-mit{display:none}
+
 .editorial-today .task-list>.add-link{margin-bottom:0}
 .editorial-today .task-row{border:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;border-radius:8px;box-sizing:border-box;width:100%;margin-bottom:var(--task-row-gap)}
 .editorial-today .editorial-habits{margin:0!important;padding:0!important}
