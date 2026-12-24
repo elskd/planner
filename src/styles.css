@@ -515,3 +515,10 @@ html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>spa
 /* Shared grouped editor rows (task and habit forms). */
 .gt-group{border:1px solid var(--border);border-radius:var(--ui-field-radius);padding:0 var(--ui-field-base-padding);background:var(--card);min-width:0}.dialog .gt-group>.gt-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:8px!important;min-height:var(--ui-field-height);margin:0!important;font-size:13px;font-weight:400;min-width:0}.gt-group>*+*{border-top:1px solid var(--border)}.gt-label{display:flex;align-items:center;gap:8px;flex-shrink:0}.gt-label svg{color:var(--muted);flex-shrink:0}.dialog .gt-group .clean-field{border:0!important;padding:0!important;width:auto!important;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end}.dialog .gt-group .clean-field>button,.dialog .gt-row>button:not(.dp-switch){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:13px!important;min-width:0;color:var(--muted);justify-content:flex-end!important;gap:6px!important}.dialog .gt-row>button:not(.dp-switch){max-width:55%}
 .gt-group .gt-row>button svg{flex-shrink:0}@media(max-width:760px){.gt-group{padding:0 10px}.gt-label{gap:6px}}
+
+/* Desktop side panels share the dashboard card surface; fullscreen/mobile remain unchanged. */
+@media(min-width:1001px){
+ .detail-overlay:not(.expanded){background:transparent!important;border-left:0!important;padding:24px 24px 24px 0;box-sizing:border-box;overflow:hidden}
+ .detail-overlay:not(.expanded)>.dialog{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:none;box-sizing:border-box;width:100%;min-height:0;max-height:100%;height:100%;overflow:auto;overscroll-behavior:contain;margin:0;padding:16px}
+ .split-workspace .detail-placeholder>.project-detail{border:1px solid var(--border)!important;border-radius:12px!important;background:var(--card);box-sizing:border-box;max-height:100%;overflow:auto}
+}
