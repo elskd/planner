@@ -372,7 +372,7 @@ function TaskWorkspace({store,onEdit,onAdd,onCheck,listName,onProjects,planConte
  const goalsOf=(t:Task)=>taskGoalIds(store,t);
  const tags=Array.from(new Set([...(store.tagNames||[]),...store.tasks.flatMap(t=>t.tags||[])])).sort((a,b)=>a.localeCompare(b,'ru'));
  const fieldOptions:{field:string;name:string;options:string[][]}[]=[
-  {field:'list',name:'Список',options:[['__none','Без списка'],...store.lists.map(l=>[l.id,l.name])]},
+  {field:'list',name:'Список',options:[['__none','Входящие'],...store.lists.map(l=>[l.id,l.name])]},
   {field:'folder',name:'Папка',options:[['__none','Без папки'],...store.folders.map(f=>[f.id,f.name])]},
   {field:'priority',name:'Приоритет',options:priorities.map(([v,l])=>[v||'__none',l])},
   {field:'tag',name:'Тег',options:[['__none','Без тега'],...tags.map(t=>[t,t])]},
@@ -392,7 +392,7 @@ function TaskWorkspace({store,onEdit,onAdd,onCheck,listName,onProjects,planConte
  const groups=new Map<string,Task[]>();for(const t of rows)for(const k of keysFor(t)){if(!groups.has(k))groups.set(k,[]);groups.get(k)!.push(t)}
  if(!hideEmpty&&group==='weekday')for(let i=0;i<7;i++){const k=String(i);if(!groups.has(k))groups.set(k,[])}
  if(!hideEmpty&&period!=='all'&&group==='date')for(let d=start;d<=end;d=localDate(dayOffset(asDate(d),1))){if(!groups.has(d))groups.set(d,[])}
- const titleFor=(k:string)=>{if(group==='none')return 'Все задачи';if(group==='list')return store.lists.find(l=>l.id===k)?.name||'Без списка';if(group==='folder')return store.folders.find(f=>f.id===k)?.name||'Без папки';if(group==='priority')return priorityLabel(k===none?'':k);if(group==='focus')return (store.plans||[]).find(p=>p.id===k)?.focus||'Без фокуса';if(group==='tag')return k===none?'Без тега':k;if(group==='goal')return store.goals?.find(g=>g.id===k)?.title||'Без цели';if(k===none)return 'Без даты';if(group==='weekday')return weekDays[Number(k)];if(group==='week')return fmt(k)+' — '+fmt(localDate(dayOffset(asDate(k),6)));if(group==='month')return pretty(asDate(k+'-01'),{month:'long'});return pretty(asDate(k),{day:'numeric',month:'long'})};
+ const titleFor=(k:string)=>{if(group==='none')return 'Все задачи';if(group==='list')return store.lists.find(l=>l.id===k)?.name||'Входящие';if(group==='folder')return store.folders.find(f=>f.id===k)?.name||'Без папки';if(group==='priority')return priorityLabel(k===none?'':k);if(group==='focus')return (store.plans||[]).find(p=>p.id===k)?.focus||'Без фокуса';if(group==='tag')return k===none?'Без тега':k;if(group==='goal')return store.goals?.find(g=>g.id===k)?.title||'Без цели';if(k===none)return 'Без даты';if(group==='weekday')return weekDays[Number(k)];if(group==='week')return fmt(k)+' — '+fmt(localDate(dayOffset(asDate(k),6)));if(group==='month')return pretty(asDate(k+'-01'),{month:'long'});return pretty(asDate(k),{day:'numeric',month:'long'})};
  const keys=Array.from(groups.keys()).sort((a,b)=>a===none?1:b===none?-1:group==='priority'?PRIORITIES.indexOf(a as Priority)-PRIORITIES.indexOf(b as Priority):['date','week','month','weekday','status'].includes(group)?a.localeCompare(b):titleFor(a).localeCompare(titleFor(b),'ru'));
  const row=(t:Task)=><TaskRow key={t.id} task={t} onCheck={()=>onCheck(t.id)} onEdit={()=>onEdit(t)} listName={listName(t)} listColor={store.lists.find(l=>l.id===t.listId)?.color||store.folders.find(f=>f.id===t.folderId)?.color}/>;
  const dateFor=(k:string)=>group==='date'?(k===none?'':k):group==='weekday'&&period==='week'&&k!==none?localDate(dayOffset(asDate(start),Number(k))):group==='week'&&k!==none?k:group==='month'&&k!==none?k+'-01':undefined;
