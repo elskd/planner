@@ -533,3 +533,32 @@ html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>spa
  @keyframes calendar-card-enter{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
  @media(prefers-reduced-motion:reduce){.detail-overlay.calendar-task-detail:not(.expanded){animation:none}}
 }
+
+/* Identity forms: match the approved task-create geometry while keeping separate field semantics. */
+.dialog:has(.identity-group-form){width:min(420px,calc(100vw - 32px));padding:24px;box-sizing:border-box;max-height:calc(100dvh - 40px);overflow-y:auto}
+.dialog:has(.identity-group-form) .dialog-top{margin:0 0 20px;align-items:center}
+.dialog:has(.identity-group-form) .dialog-top h2{font-size:23px;line-height:1.2;margin:0;font-weight:600}
+.dialog .identity-group-form{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dialog .identity-group-form .identity-name,.identity-label{display:flex;flex-direction:column;gap:var(--ui-field-label-gap);margin:0;min-width:0;font-size:13px;font-weight:500}
+.dialog .identity-group-form .identity-name>input{width:100%;height:var(--ui-field-height);min-height:var(--ui-field-height);box-sizing:border-box;margin:0;font-size:14px!important;font-weight:400!important;border-radius:var(--ui-field-radius);border:1px solid var(--border);background:var(--bg)}
+.identity-color,.identity-list-section{display:grid;gap:var(--ui-field-label-gap);min-width:0}
+.identity-palette{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;align-items:center;justify-items:center}
+.identity-palette .identity-swatch{display:grid;place-items:center;box-sizing:border-box;width:min(24px,100%);aspect-ratio:1;border:1px solid var(--border);border-radius:50%;padding:0;min-width:0;flex-shrink:0;color:var(--text)}
+.identity-palette .identity-swatch[aria-pressed="true"]{border:2px solid var(--text)}
+.identity-palette .identity-custom-color{background:conic-gradient(#ef7777,#f3cf68,#79cba1,#79a8ef,#bc8be5,#ef7777)}
+.identity-custom-color>span{display:block;width:70%;aspect-ratio:1;border-radius:50%}
+.identity-palette-backdrop{position:fixed;inset:0;z-index:10010}
+.identity-color-popover{position:fixed;z-index:10011;width:min(244px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border:1px solid var(--border);border-radius:var(--ui-menu-radius);background:var(--card);box-shadow:0 8px 24px #0002}
+.identity-color-popover>.secondary{width:100%;margin-top:8px}
+.identity-members-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.identity-members-heading .identity-label{color:var(--text)}
+.identity-members{max-height:calc(4 * var(--ui-field-height) + 2px);overflow-y:auto}
+.identity-member{display:flex;align-items:center;gap:8px;min-height:var(--ui-field-height);font-size:13px;min-width:0}
+.identity-member>svg{flex-shrink:0}.identity-member>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.identity-member>.circle-check{width:18px;height:18px;min-width:18px;min-height:18px;border-radius:5px;margin:0}
+.identity-empty{color:var(--muted)}
+.dialog .identity-group-form .form-footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--border);padding-top:16px;margin:0}
+.dialog .identity-group-form .form-footer>span{display:none}
+.dialog .identity-group-form .form-footer>button{width:100%;height:var(--ui-field-height);min-height:var(--ui-field-height);margin:0;justify-content:center;font-size:14px;border-radius:var(--ui-field-radius)}
+.dialog .identity-group-form .form-footer .primary{font-weight:600}
+@media(max-width:760px){.dialog:has(.identity-group-form){padding:20px}}
