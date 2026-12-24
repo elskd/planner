@@ -602,7 +602,7 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
    <div className="page-heading"><h1>{title}</h1>{appearance==='digital'&&page==='today'&&<span className="digital-subtitle">my daily life</span>}{page==='today'&&<TodayDateChooser value={todayDate} onChange={setTodayDate}/>}</div>
    {searchOpen&&<div className="search-area"><Search size={18}/><FormInput autoFocus aria-label="Поиск по названию задач" placeholder="Поиск задач…" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Закрыть поиск" onClick={()=>{setSearchOpen(false);setSearch('')}}><X size={17}/></button></div>}
    {page==='today'&&<div className="today-layout editorial-today"><style>{`
-.editorial-today{max-width:none;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.editorial-today{max-width:none;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:28px}
 .editorial-today .editorial-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0}
 .editorial-today .editorial-stat{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:12px;padding:16px;box-sizing:border-box}
 .editorial-today .editorial-stat{container-type:inline-size;--xp-normal-size:30px}.editorial-today .editorial-stat:has(>strong){justify-content:space-between}.editorial-today .editorial-stat small{color:var(--muted);font-size:12px}
@@ -652,7 +652,7 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
 .editorial-today .editorial-done{margin-top:12px;color:var(--muted);font-size:13px}
 .editorial-today .editorial-done summary{cursor:pointer;padding:8px 0}
 @media(max-width:1100px){.editorial-today .editorial-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.editorial-today{gap:24px}.editorial-today .editorial-summary{gap:12px;margin-bottom:0}.editorial-today .editorial-stat{padding:10px;--xp-normal-size:23px}.editorial-today .editorial-stat strong{font-size:23px}.editorial-today .editorial-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-today .editorial-habits .habit-row{padding:12px}}
+@media(max-width:760px){.editorial-today{gap:28px}.editorial-today .editorial-summary{gap:12px;margin-bottom:0}.editorial-today .editorial-stat{padding:10px;--xp-normal-size:23px}.editorial-today .editorial-stat strong{font-size:23px}.editorial-today .editorial-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-today .editorial-habits .habit-row{padding:12px}}
 
 .editorial-today .editorial-habits .habit-list{display:flex;flex-direction:column;gap:20px}
 .editorial-today .editorial-habits .habit-list>section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
