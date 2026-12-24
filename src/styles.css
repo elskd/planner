@@ -562,3 +562,6 @@ html body .app-shell .goals-redesign .goal-gallery-grid .goal-gallery-button>spa
 .dialog .identity-group-form .form-footer>button{width:100%;height:var(--ui-field-height);min-height:var(--ui-field-height);margin:0;justify-content:center;font-size:14px;border-radius:var(--ui-field-radius)}
 .dialog .identity-group-form .form-footer .primary{font-weight:600}
 @media(max-width:760px){.dialog:has(.identity-group-form){padding:20px}}
+
+/* Calendar editor's reserved grid column uses the same page surface as main. */
+@media(min-width:761px){.workspace.calendar-workspace{background-color:var(--bg)!important}.detail-overlay.calendar-task-detail:not(.expanded){background:transparent!important;border:0!important}}
