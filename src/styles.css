@@ -582,3 +582,13 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
  .task-detail-toolbar>.task-date-picker>.dp-trigger>svg{flex-shrink:0}
  .task-detail-toolbar>button[aria-label="Закрыть"]{margin-left:auto}
 }
+
+/* Mobile task rows: title and priority above metadata. */
+@media(max-width:760px){
+ .task-row{align-items:flex-start!important}
+ .task-row>.circle-check{align-self:flex-start!important;margin-top:3px!important;flex-shrink:0}
+ .task-row>.task-body{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;align-self:flex-start!important;gap:3px!important}
+ .task-row .task-title{flex:0 1 auto!important;max-width:100%;width:100%;text-align:left!important}
+ .task-row .task-meta{max-width:100%!important;width:100%;margin-left:0!important;justify-content:flex-start!important;text-align:left!important;flex-wrap:wrap!important;gap:3px 8px!important}
+ .task-row>.priority{align-self:flex-start!important;flex-shrink:0;margin-top:0!important}
+}
