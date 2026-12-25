@@ -600,3 +600,6 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
 
 /* Restore rounded outer calendar frame in normal mobile mode, across appearances. */
 @media(max-width:760px){html:root body .calendar-readable-grid:not(.calendar-fullscreen .calendar-readable-grid){border:1px solid var(--border)!important;border-radius:12px!important;overflow:hidden!important;isolation:isolate}}
+
+/* Space separate task shells, not the nested rows. */
+@media(max-width:760px){html:root body .task-workspace .task-swipe-shell{margin-bottom:10px!important}}
