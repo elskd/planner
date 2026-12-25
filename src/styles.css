@@ -597,3 +597,6 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
 @media(max-width:760px){.task-workspace .task-row{padding-top:7px!important;padding-bottom:7px!important}}
 
 @media(max-width:760px){html:root body .task-workspace .task-row + .task-row{margin-top:6px!important}}
+
+/* Restore rounded outer calendar frame in normal mobile mode, across appearances. */
+@media(max-width:760px){html:root body .calendar-readable-grid:not(.calendar-fullscreen .calendar-readable-grid){border:1px solid var(--border)!important;border-radius:12px!important;overflow:hidden!important;isolation:isolate}}
