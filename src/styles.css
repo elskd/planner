@@ -592,3 +592,6 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
  .task-row .task-meta{max-width:100%!important;width:100%;margin-left:0!important;justify-content:flex-start!important;text-align:left!important;flex-wrap:wrap!important;gap:3px 8px!important}
  .task-row>.priority{align-self:flex-start!important;flex-shrink:0;margin-top:0!important}
 }
+
+/* More breathing room between mobile planner tasks, without changing internal metadata spacing. */
+@media(max-width:760px){.task-workspace .task-row{padding-top:7px!important;padding-bottom:7px!important}}
