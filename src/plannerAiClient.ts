@@ -1,5 +1,5 @@
 import type {Store,Task} from './model';
-import {localDate} from './model';
+import {localDate,dayOffset} from './model';
 import {activeGoal,setSourceGoals} from './plannerActivity';
 
 export type Proposal={id:string;title:string;date:string;goal_id:string};
@@ -51,9 +51,9 @@ export async function aiRequest<T>(token:string,body:Record<string,unknown>):Pro
  return data as T;
 }
 export function plannerContext(store:Store){
- const date=localDate(),goals=(store.goals||[]).filter(activeGoal).slice(0,20);
+ const date=localDate(),horizon=localDate(dayOffset(new Date(),7)),goals=(store.goals||[]).filter(activeGoal).slice(0,20);
  const visibleGoals=goals.map(g=>({id:g.id,title:g.title.slice(0,180),deadline:g.deadline,results:g.results.slice(0,5).map(r=>({title:r.title.slice(0,100),value:r.value,target:r.target}))}));
- const tasks=store.tasks.filter(t=>!t.completed&&!t.skipped&&(!t.date||t.date<=date)).slice(0,30).map(t=>({title:t.title.slice(0,160),date:t.date,priority:t.priority}));
+ const tasks=store.tasks.filter(t=>!t.completed&&!t.skipped&&(!t.date||t.date<=horizon)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,30).map(t=>({title:t.title.slice(0,160),date:t.date,priority:t.priority}));
  // Do not share notes, profile, email, habits, or the complete planner store.
  const data={today:date,goals:visibleGoals,tasks};
  while(new TextEncoder().encode(JSON.stringify(data)).length>11500){
