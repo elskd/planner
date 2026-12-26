@@ -21,6 +21,21 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  const page=await context.newPage();
  try{
  await context.route('https://*.supabase.co/**',r=>r.abort());
+ const aiHistory=new Map();let aiMemory='';
+ await context.route('https://*.supabase.co/functions/v1/planner-ai',async route=>{
+  const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, apikey, content-type'};
+  if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+  const body=route.request().postDataJSON();let result={};
+  if(body.action==='workspace')result={memory:aiMemory,budget:{limit_microusd:5000000,used_microusd:85,settled_microusd:85,month_start:'2026-12-01'}};
+  else if(body.action==='models')result={models:['gpt-6.1-terra','gpt-6-luna'],default_model:'gpt-6.1-terra',voice_available:true};
+  else if(body.action==='history')result={turns:aiHistory.get(body.chat)||[],more:false};
+  else if(body.action==='memory'){aiMemory=body.content;result={memory:aiMemory};}
+  else if(body.action==='conversation'){
+   const turn={id:'fixture-turn',user_text:body.message,assistant_text:'Синтетический ответ для проверки интерфейса.',model:body.model,created_at:new Date().toISOString(),attachments:[],proposals:[{id:'11111111-1111-4111-8111-111111111111',title:'Проверочная задача',date:'',goal_id:''}]};
+   aiHistory.set(body.chat,[turn]);result={turn};
+  }else if(body.action==='clear'){aiHistory.delete(body.chat);result={cleared:true};}
+  return route.fulfill({status:200,headers,json:result});
+ });
  await page.addInitScript(({appearance,mode})=>{localStorage.setItem('itgirl-interface-style-v1',appearance);localStorage.setItem('itgirl-foundation-v1',JSON.stringify({tasks:[],habits:[],folders:[],lists:[],theme:mode,accent:'#F4CEDD',size:'normal',density:'normal'}));localStorage.setItem('itgirl-cloud-session',JSON.stringify({access_token:'fixture',refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:'fixture',email:'fixture@example.invalid'}}))},{appearance,mode});
  await page.goto(base);
  await page.locator('.workspace').waitFor({timeout:15000});
@@ -64,6 +79,23 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  }
  }
  await explore();
+ if(route==='#assistant'){
+ await page.locator('.ai-tabs>button').first().click();
+ await page.getByRole('button',{name:'Не хочется ничего делать',exact:true}).click();
+ await page.getByText('Синтетический ответ для проверки интерфейса.').waitFor();
+ assert.equal(await page.getByRole('button',{name:'Добавить',exact:true}).count(),1);
+ await page.getByRole('button',{name:'Добавить',exact:true}).click();
+ await page.getByRole('button',{name:'Добавлено',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Память',exact:true}).click();
+ await page.getByRole('textbox',{name:'Общая память помощника'}).fill('Синтетическая память');
+ await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+ await page.getByText('Общая память сохранена.').waitFor();
+ await page.getByRole('button',{name:'Закрыть память'}).click();
+ await page.locator('.ai-tabs>button').last().click();
+ await page.getByText('С чего начнём?',{exact:true}).waitFor();
+ await page.locator('.ai-tabs>button').first().click();
+ await page.getByText('Синтетический ответ для проверки интерфейса.').waitFor();
+ }
  if(route==='#goals'){
  await page.locator('.goal-subsections>button').first().click();
  await row(page,'.goal-status-switch>.inner-segment',3);
