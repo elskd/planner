@@ -9,7 +9,7 @@
 .ai-assistant small,.ai-composer-note{font-size:11px;color:var(--muted)}
 .ai-top-actions,.ai-actions,.ai-composer-tools{display:flex;align-items:center;gap:var(--ui-action-gap);flex-wrap:wrap}
 .ai-top-actions .secondary{min-height:36px;font-size:12px}
-.ai-assistant .ai-tabs{margin:0;display:flex;width:100%;max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;gap:0}
+.ai-assistant .ai-tabs{margin:0;display:flex;width:100%;max-width:100%;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;gap:0}
 .ai-assistant .ai-tabs>button{flex:1;min-width:max-content;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px}
 .ai-chat-card,.ai-memory{border:1px solid var(--border);background:var(--card);border-radius:var(--ui-card-radius);min-width:0}
 .ai-chat-card{display:flex;flex-direction:column;min-height:520px;overflow:hidden}
