@@ -33,7 +33,7 @@ try{
    await page.getByRole('button',{name:'Не хочется ничего делать',exact:true}).click();
    await page.getByText('Синтетический ответ для проверки.',{exact:true}).waitFor();
    assert.equal(sent[0].chat,'choose');assert.equal(sent[0].model,'gpt-6.1-terra');assert.equal(sent[0].context,'');
-   const add=page.getByRole('button',{name:'Добавить',exact:true});assert.ok(await add.isEnabled());
+   const add=page.getByRole('button',{name:'Добавить',exact:true}); // click waits for the budget refresh to finish
    await add.click();await page.getByRole('button',{name:'Добавлено',exact:true}).waitFor();
    await page.getByRole('button',{name:'Память',exact:true}).click();
    await page.getByRole('textbox',{name:'Общая память помощника'}).fill('Синтетическая память');
