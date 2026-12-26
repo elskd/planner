@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {INITIAL} from '../src/model';
 import type {Store} from '../src/model';
-import {applyAiProposals,plannerContext} from '../src/aiAssistant';
+import {applyAiProposals,plannerContext} from '../src/plannerAiClient';
 const store:Store={...INITIAL,goals:[{id:'g',title:'Synthetic goal',description:'DO NOT SHARE',deadline:'',results:[],taskIds:[]}],notes:[{id:'n',title:'PRIVATE',body:'PRIVATE',folderId:'',pinned:false,updatedAt:0}]};
 const p={id:'11111111-1111-4111-8111-111111111111',title:'Synthetic task',date:'2026-12-27',goal_id:'g'};
 const next=applyAiProposals(store,[p]);

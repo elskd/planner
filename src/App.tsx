@@ -7,7 +7,7 @@ import {GoalSourceLinks,GlobalGoalLinks,AttendanceHistory,GoalOverlay,Achievemen
 import {reconcileActivity,linkedGoals,taskGoalIds,setSourceGoals,totalAttendance,activeGoal} from './plannerActivity';
 import {useCloud} from './cloud';
 import {AiAssistant} from './AiAssistant';
-import {applyAiProposals} from './aiAssistant';
+import {applyAiProposals} from './plannerAiClient';
 import {moveTasksToTrash,restoreTrashTasks} from './trash';
 import * as HabitIcons from 'lucide-react';
 import { createPortal,flushSync } from 'react-dom';

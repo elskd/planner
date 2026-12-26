@@ -3,8 +3,8 @@ import type {ComponentType,ReactNode} from 'react';
 import {ArrowUp,Brain,Check,ChevronDown,FileText,Heart,MessageCircle,Mic,Paperclip,RefreshCw,Sparkles,Square,Target,Trash2,X,CalendarDays} from 'lucide-react';
 import {ActionButton,FormTextarea,SubsectionTabs,ToolGroup} from './ui';
 import type {Store} from './model';
-import {aiRequest,CHAT_LIST,SCENARIOS,MODEL_NAMES,DEFAULT_MODEL,plannerContext,prepareFiles,prepareVoice,MAX_FILES_BYTES,isSupportedFile} from './aiAssistant';
-import type {Budget,ChatId,Proposal,Turn} from './aiAssistant';
+import {aiRequest,CHAT_LIST,SCENARIOS,MODEL_NAMES,DEFAULT_MODEL,plannerContext,prepareFiles,prepareVoice,MAX_FILES_BYTES,isSupportedFile} from './plannerAiClient';
+import type {Budget,ChatId,Proposal,Turn} from './plannerAiClient';
 import './ai-assistant.css';
 
 type SelectProps={value?:string;onChange:(e:{target:{value:string}})=>void;children:ReactNode;'aria-label'?:string};
