@@ -1,3 +1,7 @@
-const response = await fetch('https://eopfslthvgtlplmonqsh.supabase.co/functions/v1/planner-ai',{method:'POST',headers:{authorization:'Bearer '+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvcGZzbHRodmd0bHBsbW9ucXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjgwMzYsImV4cCI6MjExMjYwNDAzNn0.E_KdfZqo1ywQB49XCEAveNobN_Wt0TRBoAbE-sSFTdk",apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvcGZzbHRodmd0bHBsbW9ucXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjgwMzYsImV4cCI6MjExMjYwNDAzNn0.E_KdfZqo1ywQB49XCEAveNobN_Wt0TRBoAbE-sSFTdk",'content-type':'application/json','x-planner-smoke':"a1261343148091ac5272304403a77a1ffe8a80519c9f1ea6162c8ef89829ed25"},body:JSON.stringify({action:'smoke'}),signal:AbortSignal.timeout(30000)});
-console.log('Retired probe HTTP status:',response.status);
-if(![401,403].includes(response.status)) process.exit(1);
+import assert from 'node:assert/strict';
+// Public anon key only. No account data, no paid requests.
+const anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvcGZzbHRodmd0bHBsbW9ucXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjgwMzYsImV4cCI6MjExMjYwNDAzNn0.E_KdfZqo1ywQB49XCEAveNobN_Wt0TRBoAbE-sSFTdk";
+for(const body of [{action:'workspace'},{action:'history',chat:'choose'},{action:'memory',content:'synthetic'},{action:'conversation',chat:'choose',message:'2+2'},{action:'transcribe',audio:'AA=='},{action:'clear',chat:'choose'}]){
+ const res=await fetch('https://eopfslthvgtlplmonqsh.supabase.co/functions/v1/planner-ai',{method:'POST',headers:{authorization:'Bearer '+anon,apikey:anon,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+ console.log(body.action+' anonymous HTTP '+res.status);assert.ok([401,403].includes(res.status));
+}
