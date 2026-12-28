@@ -493,8 +493,7 @@ export default function App(){
  const [allHabitStats,setAllHabitStats]=useState(false);const [todayRoutines,setTodayRoutines]=useState(false);const [todayRoutineGrouped,setTodayRoutineGrouped]=useState(()=>{try{return localStorage.getItem("itgirl-today-routine-grouped")!=="false"}catch{return true}});const [todayRegular,setTodayRegular]=useState(false);
  const [tab,setTab]=useState<'tasks'|'habits'|'planning'|'regular'|'routines'>(()=>{const t=localStorage.getItem('itgirl-planner-tab');return t==='habits'||t==='planning'||t==='regular'||t==='routines'?t:'tasks'});
  useEffect(()=>{localStorage.setItem('itgirl-planner-tab',tab)},[tab]);
- const [weekBase,setWeekBase]=useState<Date>(()=>monday(new Date()));
- const [selected,setSelected]=useState<string>(()=>localDate());
+
  const [drawer,setDrawer]=useState(false);
  const [trashConfirm,setTrashConfirm]=useState<string[]|null>(null);
  const [collapsed,setCollapsed]=useState(false);
@@ -529,7 +528,6 @@ export default function App(){
 
  const [todayDate,setTodayDate]=useState<string>(()=>localDate());
  const today=page==='today'?todayDate:localDate();
- const week=useMemo(()=>Array.from({length:7},(_,i)=>dayOffset(weekBase,i)),[weekBase]);
  useEffect(()=>{localStorage.setItem('itgirl-foundation-v1',JSON.stringify(store))},[store]);
  useLayoutEffect(()=>{const dark=store.theme==='dark'||(store.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';const burgundy=store.accent.toLowerCase()==='#651515';document.documentElement.style.setProperty('--accent',store.accent);if(burgundy)document.documentElement.style.setProperty('--on-accent','#FFFFFF');else document.documentElement.style.removeProperty('--on-accent');document.documentElement.style.setProperty('--accent-strong',burgundy?(dark?'#D99A9F':'#651515'):store.accent.toLowerCase()===INITIAL.accent.toLowerCase()?'#C77CA0':CSS.supports('color','hsl(from #F4CEDD h s calc(l - 20))')?'hsl(from var(--accent) h s clamp(40, calc(l - 20), 68))':store.accent);document.documentElement.dataset.density=store.density;document.documentElement.dataset.textsize=store.size},[store.theme,store.accent,store.size,store.density]);
  useLayoutEffect(()=>{for(const key of Object.keys(PRIORITY_PALETTE) as (keyof typeof PRIORITY_PALETTE)[]){const c=store.priorityColors?.[key]||PRIORITY_PALETTE[key];document.documentElement.style.setProperty('--priority-'+key.toLowerCase()+'-bg',c.bg);document.documentElement.style.setProperty('--priority-'+key.toLowerCase()+'-fg',c.fg)}},[store.priorityColors]);
