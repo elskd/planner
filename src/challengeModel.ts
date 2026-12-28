@@ -3,13 +3,13 @@ import {localDate,uid} from './model';
 export type ChallengeType='amount'|'count'|'daily'|'checklist'|'avoid';
 export type LinkKind='task'|'habit'|'routine'|'regular'|'project';
 export type ChallengeLink={id:string;kind:LinkKind;sourceId:string;title:string;projectDone?:number};
-export type ChallengeStep={id:string;title:string;done:boolean;target?:number;value?:number;groupId?:string};
+export type ChallengeStep={id:string;title:string;done:boolean;target?:number;value?:number;groupId?:string;doneDate?:string};
 export type ChallengeLog={id:string;date:string;value:number;note:string};
 export type Milestone={id:string;title:string;target:number};
 export type ChallengeEvent={id:string;date:string;text:string};
 export type Outcome='achieved'|'failed'|'stopped';
 export type Challenge={
- id:string;title:string;description:string;category?:string;start:string;end:string;cover?:string;type:ChallengeType;initial:number;target:number;unit:string;source:'manual'|'linked';steps:ChallengeStep[];links:ChallengeLink[];logs:ChallengeLog[];milestones:Milestone[];events:ChallengeEvent[];paused?:boolean;archived?:boolean;outcome?:Outcome;snapshot?:{date:string;value:number;target:number;percent:number;early:boolean};reflection?:{rating:number;answers:string[]};pride?:boolean;legacy?:unknown;
+ id:string;title:string;description:string;category?:string;start:string;end:string;cover?:string;type:ChallengeType;initial:number;target:number;unit:string;source:'manual'|'linked';steps:ChallengeStep[];links:ChallengeLink[];logs:ChallengeLog[];milestones:Milestone[];events:ChallengeEvent[];paused?:boolean;archived?:boolean;outcome?:Outcome;snapshot?:{date:string;value:number;target:number;percent:number;early:boolean};reflection?:{rating:number;answers:string[]};pride?:boolean;milestonePride?:string[];legacy?:unknown;
 };
 export const TYPES:Record<ChallengeType,string>={amount:'Числовая цель',count:'Количество действий',daily:'Ежедневное выполнение',checklist:'План / чек-лист',avoid:'Отказ от действия'};
 export const LINK_TYPES:Record<LinkKind,string>={task:'Задачи',habit:'Привычки',routine:'Рутины',regular:'Регулярные действия',project:'Проекты'};
@@ -36,7 +36,7 @@ export function linkValue(l:ChallengeLink,s:Store,a:string,b:string,quantity=fal
 export function targetOf(c:Challenge){return c.type==='daily'||c.type==='avoid'?days(c.start,c.end):c.type==='checklist'?c.steps.length+(c.source==='linked'?c.links.length:0):c.target}
 export function valueAt(c:Challenge,s:Store,date:string):number{
  const end=date<c.end?date:c.end, logs=c.logs.filter(l=>range(l.date,c.start,end));
- if(c.type==='checklist')return c.steps.reduce((n,x)=>n+(x.target?Math.max(0,Math.min(1,(x.value||0)/x.target)):Number(x.done)),0)+(c.source==='linked'?c.links.filter(l=>linkValue(l,s,c.start,end)>0).length:0);
+ if(c.type==='checklist')return c.steps.reduce((n,x)=>n+(x.doneDate&&x.doneDate>end?0:x.target?Math.max(0,Math.min(1,(x.value||0)/x.target)):Number(x.done)),0)+(c.source==='linked'?c.links.filter(l=>linkValue(l,s,c.start,end)>0).length:0);
  if(c.type==='daily'||c.type==='avoid'){
  const marked=new Map<string,number>();logs.forEach(l=>marked.set(l.date,l.value));if(c.source==='linked'&&c.type==='daily'&&c.links.length){for(let i=0;i<Math.min(days(c.start,end),3660);i++){const d=shift(c.start,i);if(c.links.every(l=>linkValue(l,s,d,d)>0))marked.set(d,1)}}return [...marked.values()].filter(v=>v>0).length;
  }
@@ -52,7 +52,7 @@ export function status(c:Challenge,today=localDate()):Outcome|'paused'|'upcoming
 export const STATUS={active:'В процессе',upcoming:'Предстоит',paused:'На паузе',achieved:'Выполнен',failed:'Не выполнен',stopped:'Прерван'};
 export function finish(c:Challenge,s:Store,outcome:Outcome,today=localDate()):Challenge{const m=metrics(c,s,today,false);return {...c,outcome,paused:false,snapshot:{date:today,value:m.value,target:m.target,percent:m.percent,early:outcome==='achieved'&&today<c.end},events:[...c.events,event(STATUS[outcome])]}}
 export function settleChallenges(s:Store,today=localDate()):Store {
- let changed=false;const challenges=s.challenges?.map(c=>{if(c.outcome||c.archived||c.paused)return c;const links=c.links.map(l=>{if(l.kind!=='project'||!projects().some(p=>p.id===l.sourceId))return l;const projectDone=linkValue(l,s,c.start,today);return projectDone===l.projectDone?l:{...l,projectDone}});if(links.some((l,i)=>l!==c.links[i])){changed=true;c={...c,links}}const m=metrics(c,s,today);if(today>=c.start&&m.target>0&&m.value>=m.target){changed=true;return finish(c,s,'achieved',today)}if(today>c.end){changed=true;return finish(c,s,'failed',c.end)}return c});return changed?{...s,challenges}:s;
+ let changed=false;const challenges=s.challenges?.map(c=>{if(c.outcome||c.archived||c.paused)return c;const links=c.links.map(l=>{if(l.kind!=='project'||!projects().some(p=>p.id===l.sourceId))return l;const projectDone=linkValue(l,s,c.start,today);return projectDone===l.projectDone?l:{...l,projectDone}});if(links.some((l,i)=>l!==c.links[i])){changed=true;c={...c,links}}const m=metrics(c,s,today);if(today>=c.start){const events=[...c.events];if(!events.some(e=>e.id===c.id+':start'))events.push({id:c.id+':start',date:c.start,text:'Челлендж начат'});for(const milestone of c.milestones){const id=c.id+':milestone:'+milestone.id;if(m.value>=milestone.target&&!events.some(e=>e.id===id))events.push({id,date:today,text:'Достигнут этап: '+milestone.title})}if(events.length!==c.events.length){changed=true;c={...c,events}}}if(today>=c.start&&m.target>0&&m.value>=m.target){changed=true;return finish(c,s,'achieved',today)}if(today>c.end){changed=true;return finish(c,s,'failed',c.end)}return c});return changed?{...s,challenges}:s;
 }
 export function legacyImport(s:Store,raw:unknown,today=localDate()):Store{
  if(!Array.isArray(raw))return s;const seen=new Set([...(s.challengeLegacyIds||[]),...(s.challenges||[]).map(c=>c.id)]);const ids=[...(s.challengeLegacyIds||[])];const additions:Challenge[]=[];
