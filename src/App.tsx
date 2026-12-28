@@ -12,7 +12,7 @@ import {applyAiProposals} from './plannerAiClient';
 import {moveTasksToTrash,restoreTrashTasks} from './trash';
 import * as HabitIcons from 'lucide-react';
 import { createPortal,flushSync } from 'react-dom';
-import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useMemo,useRef,useState,useCallback,createContext,useContext } from 'react';
+import { Children as ReactChildren,isValidElement as ReactValid,useEffect,useLayoutEffect,useRef,useState,useCallback,createContext,useContext } from 'react';
 import type { FormEvent } from 'react';
 import { Zap, Sun, ListTodo, CalendarDays, Target, NotebookPen, UserRound, Settings, Inbox, CircleAlert, FolderClosed, List, Plus, ChevronDown, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen, Menu, X, Search, Check, Clock3, Trash2, PenLine, Download, Moon, Monitor, LayoutGrid, RotateCcw, SlidersHorizontal, Droplets, Sparkles, Flag, Tag, Maximize2, Minimize2, Minus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
