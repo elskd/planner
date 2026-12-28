@@ -52,6 +52,33 @@ function report(s:Store,day:string,period:'week'|'month',c:Settings){const start
  const wins=(s.goals||[]).filter(g=>g.completedAt&&localDate(new Date(g.completedAt))>=start&&localDate(new Date(g.completedAt))<=day);
  const best=Object.entries(data).filter(([,v])=>v.total).sort((a,b)=>pct(b[1])-pct(a[1]))[0];
  return [period==='week'?'Итоги недели':'Итоги месяца',start+' — '+day,'Задачи: '+done.length+'/'+t.length+' ('+pct({done:done.length,total:t.length})+'%)','MIT: '+mit.filter(t=>t.completed).length+'/'+mit.length,'Привычки: '+hc.done+'/'+hc.total,'Рутины: '+rc.done+'/'+rc.total,'Очки задач и привычек: '+xp,'Продуктивность: '+pct(p)+'%',...Object.entries(data).map(([d,v])=>d.slice(5)+' · '+pct(v)+'%'),...(best?['Лучший день: '+best[0]]:[]),...(c.weeklyGoals?['Цели:',...(s.goals||[]).filter(g=>!g.status||g.status==='active').map(g=>g.title+' · '+goalPct(s,day,g)+'%'),'Достижения: '+(wins.map(g=>g.title).join(', ')||'—')]:[])].join('\n');}
+
+const todayEscape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function todayMessage(tasks:Task[],day:string){
+ const pct=tasks.length?Math.round(tasks.filter(t=>t.completed).length*100/tasks.length):0;
+ const filled=Math.round(pct/10);
+ const line=(t:Task)=>{
+  const title=t.title.replace(/\s+/g,' ').trim();
+  const short=title.length>100?title.slice(0,99).replace(/[\uD800-\uDBFF]$/,'')+'…':title;
+  const label=todayEscape((/^\d{2}:\d{2}$/.test(t.start)?t.start+' — ':'')+short);
+  return t.completed?'✓ <s>'+label+'</s>':(t.skipped?'– ':'○ ')+label;
+ };
+ const mit=tasks.filter(t=>t.priority==='MIT'),other=tasks.filter(t=>t.priority!=='MIT');
+ const main=mit.slice(0,30),rest=other.slice(0,30-main.length);
+ const sections=[
+  '<b>Сегодня, '+asDate(day).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'</b>',
+  pct+'%  '+'━'.repeat(filled)+'─'.repeat(10-filled),
+  '<b>Главная задача</b>\n'+(main.length?main.map(line).join('\n'):'Не выбрана'),
+  '<b>Задачи</b>\n'+(rest.length?rest.map(line).join('\n'):other.length?'':'Нет задач')
+ ];
+ const remaining=tasks.length-main.length-rest.length;
+ if(remaining)sections[3]+='\nЕщё задач: '+remaining;
+ return sections.join('\n\n');
+}
+async function sendToday(chat:number,s:Store,day:string){
+ const tasks=s.tasks.filter(t=>t.date===day);
+ await tg('sendMessage',{chat_id:chat,text:todayMessage(tasks,day),parse_mode:'HTML',reply_markup:{inline_keyboard:[[btn('Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩ ':'✓ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('⋯','edit:'+t.id)])]}});
+}
 async function list(chat:number,s:Store,tasks:Task[],heading:string){await send(chat,heading+' · '+tasks.length+'\n'+tasks.slice(0,30).map(t=>fmt(t,s)).join('\n'),[[btn('Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩ ':'✓ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('⋯','edit:'+t.id)])]);}
 async function updateTask(l:Link,id:string,mode:string,value?:any){return mutate(l.user_id,s=>{const t=s.tasks.find(t=>t.id===id);if(!t)return s;let tasks=s.tasks;let trash=s.trash;if(mode==='done'||mode==='undo'){if(t.completed===(mode==='done')&&!t.skipped)return s;tasks=withRecurring(tasks,id,{completed:mode==='done',skipped:false,completedAt:mode==='done'?Date.now():undefined});}else if(mode==='delete'){tasks=tasks.filter(t=>t.id!==id);trash=[...(trash||[]),{...t,deletedAt:Date.now()}];}else{tasks=tasks.map(x=>x.id===id?{...x,...value}:value?.priority==='MIT'&&x.date===(value.date??t.date)&&x.priority==='MIT'?{...x,priority:''}:x);}
  return reconcileActivity(s,{...s,tasks,trash});});}
@@ -62,7 +89,7 @@ async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?
  if(!await claim('u:'+u.update_id))return;
  try{const s=(await state(l.user_id)).data;
  if(action==='add'||text==='/add'){await patchLink(l.user_id,{pending:{kind:'add'}});await send(id,'Напиши задачу, например: Завтра в 15:00 обновить портфолио.');return;}
- if(action){const [op,tid,arg]=action.split(':');const t=s.tasks.find(t=>t.id===tid);if(op==='habit'){const h=s.habits.find(h=>h.id===tid);if(h){await mutate(l.user_id,st=>{const current=st.habits.find(x=>x.id===tid);if(!current)return st;return reconcileActivity(st,{...st,habits:st.habits.map(x=>x.id===tid?{...x,logs:{...x.logs,[day]:arg==='undo'?0:x.target},skipped:(x.skipped||[]).filter(d=>d!==day)}:x)});});await send(id,arg==='undo'?'Привычка возвращена.':'Привычка выполнена.');}return;}if(op==='today'){await list(id,s,s.tasks.filter(t=>t.date===day),'Сегодня');return;}if(!t){await send(id,'Задача больше не существует.');return;}
+ if(action){const [op,tid,arg]=action.split(':');const t=s.tasks.find(t=>t.id===tid);if(op==='habit'){const h=s.habits.find(h=>h.id===tid);if(h){await mutate(l.user_id,st=>{const current=st.habits.find(x=>x.id===tid);if(!current)return st;return reconcileActivity(st,{...st,habits:st.habits.map(x=>x.id===tid?{...x,logs:{...x.logs,[day]:arg==='undo'?0:x.target},skipped:(x.skipped||[]).filter(d=>d!==day)}:x)});});await send(id,arg==='undo'?'Привычка возвращена.':'Привычка выполнена.');}return;}if(op==='today'){await sendToday(id,s,day);return;}if(!t){await send(id,'Задача больше не существует.');return;}
  if(op==='done'||op==='undo'){const n=await updateTask(l,tid,op);const item=n.tasks.find(t=>t.id===tid)!;await send(id,(op==='done'?'Выполнено: ':'Возвращено: ')+item.title,taskButtons(item));return;}
  if(op==='del'){await send(id,'Переместить в корзину: '+t.title+'?',[[btn('Да, удалить','delete:'+tid),btn('Отмена','edit:'+tid)]]);return;}
  if(op==='delete'){await updateTask(l,tid,'delete');await send(id,'Перемещено в корзину.');return;}
@@ -72,7 +99,8 @@ async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?
  if(op==='delay'&&['5','15','30','60'].includes(arg)){await updateTask(l,tid,'edit',{telegramSnoozeAt:new Date(Date.now()+Number(arg)*60000).toISOString(),telegramSnoozeSchedule:t.date+'T'+t.start});await send(id,'Напомню через '+arg+' мин.');return;}
  return;}
  const cmd=text.split(/\s+/)[0].split('@')[0];
- if(cmd==='/today'||cmd==='/tomorrow'||cmd==='/tasks'){const d=cmd==='/tomorrow'?shift(day,1):day;await list(id,s,cmd==='/tasks'?s.tasks.filter(t=>!t.completed):s.tasks.filter(t=>t.date===d),cmd==='/tasks'?'Активные задачи':d);return;}
+ if(cmd==='/today'){await sendToday(id,s,day);return;}
+ if(cmd==='/tomorrow'||cmd==='/tasks'){const d=cmd==='/tomorrow'?shift(day,1):day;await list(id,s,cmd==='/tasks'?s.tasks.filter(t=>!t.completed):s.tasks.filter(t=>t.date===d),cmd==='/tasks'?'Активные задачи':d);return;}
  if(cmd==='/week'||cmd==='/month'){await send(id,report(s,day,cmd==='/week'?'week':'month',c));return;}
  if(cmd==='/focus'){await send(id,daily({...s,tasks:[],habits:[],routines:[]},day,{...c,dailyHabits:false,dailyRoutines:false,dailyFocus:true}));return;}
  if(cmd==='/habits'){await send(id,'Привычки\n'+s.habits.map(h=>h.title+' · '+(h.logs[day]||0)+'/'+h.target).join('\n'),s.habits.slice(0,20).map(h=>[btn(((h.logs[day]||0)>=h.target?'↩ ':'✓ ')+h.title.slice(0,35),'habit:'+h.id+':'+((h.logs[day]||0)>=h.target?'undo':'done'))]));return;}
