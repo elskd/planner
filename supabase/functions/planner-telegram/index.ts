@@ -86,10 +86,42 @@ function taskCard(t:Task,s:Store,heading:string){
  const info=[t.date?'Дата: '+asDate(t.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Без даты',t.priority?'Приоритет: '+compact(t.priority,30):'', 'Список: '+compact(s.lists.find(l=>l.id===t.listId)?.name||'Входящие',100)].filter(Boolean);
  return '<b>'+heading+'</b>\n\n'+taskLine(t,500)+'\n\n'+info.map(todayEscape).join('\n');
 }
-async function list(chat:number,s:Store,tasks:Task[],heading:string){
- const shown=tasks.slice(0,30);
- const text='<b>'+heading+' · '+tasks.length+'</b>\n\n'+(shown.length?shown.map(t=>{const meta=[t.priority,s.lists.find(l=>l.id===t.listId)?.name].filter(Boolean).join(' · ');return taskLine(t,72)+(meta?' · '+todayEscape(compact(meta,30)):'');}).join('\n'):'Нет задач')+(tasks.length>shown.length?'\nЕщё задач: '+(tasks.length-shown.length):'');
- await htmlSend(chat,text,[[btn('+ Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])]);
+function dateLabel(date:string,day:string){
+ if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||localDate(asDate(date))!==date)return 'Без даты';
+ const label=asDate(date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',...(date.slice(0,4)!==day.slice(0,4)?{year:'numeric' as const}:{})});
+ return (date===day?'Сегодня, ':date===shift(day,1)?'Завтра, ':'')+label;
+}
+function reminderLabel(t:Task,c:Settings,day:string){
+ if(!c.enabled||!c.reminders)return 'Уведомления отключены';
+ if(!t.date)return 'Без напоминания';
+ const a=t as Task&{telegramReminderOffsets?:number[]};
+ const labels:string[]=[];
+ if(t.reminder&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.reminder)&&Number.isFinite(localInstant(t.reminder,c.timezone))){
+  const [date,time]=t.reminder.split('T');
+  labels.push(dateLabel(date,day)+' в '+time.slice(0,5));
+ }
+ if(/^\d{2}:\d{2}$/.test(t.start)){
+  const offsets=a.telegramReminderOffsets??(c.defaultOffset>=0&&!t.reminder?[c.defaultOffset]:[]);
+  for(const n of [...new Set(offsets)].filter(n=>Number.isFinite(n)&&n>=0&&n<=1440).sort((a,b)=>a-b)){
+   const mins=n%100>=11&&n%100<=14?'минут':n%10===1?'минуту':n%10>=2&&n%10<=4?'минуты':'минут';
+   labels.push(n===0?'В момент начала':'За '+n+' '+mins);
+  }
+ }
+ return labels.length?labels.join(', '):'Без напоминания';
+}
+function addedTaskCard(t:Task,s:Store,day:string,c:Settings){
+ const title='○ '+todayEscape(compact(t.title,500));
+ const info=['📅 '+dateLabel(t.date,day),'🕒 '+(/^\d{2}:\d{2}$/.test(t.start)?t.start:'Без времени'),'🔔 '+reminderLabel(t,c,day),'📁 '+compact(s.lists.find(l=>l.id===t.listId)?.name||'Входящие',100)];
+ return '✅ <b>Задача добавлена</b>\n\n'+title+'\n\n'+info.map(todayEscape).join('\n');
+}
+async function list(chat:number,tasks:Task[],day:string){
+ const key=(t:Task)=>t.date&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&localDate(asDate(t.date))===t.date?t.date:'';
+ const ordered=[...tasks].sort((a,b)=>(key(a)||'9999-99-99').localeCompare(key(b)||'9999-99-99'));
+ const shown=ordered.slice(0,30),groups=new Map<string,Task[]>();
+ for(const t of shown){const date=key(t);const group=groups.get(date);if(group)group.push(t);else groups.set(date,[t]);}
+ const sections=[...groups].map(([date,items])=>'<b>'+todayEscape(dateLabel(date,day))+'</b>\n'+items.map(t=>taskLine(t,72)).join('\n'));
+ const text='<b>Активные задачи · '+tasks.length+'</b>\n\n'+(sections.length?sections.join('\n\n'):'Нет задач')+(tasks.length>shown.length?'\n\nЕщё задач: '+(tasks.length-shown.length):'');
+ await htmlSend(chat,text,[[btn('+ Добавить','add'),open],...shown.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])]);
 }
 async function sendHabits(chat:number,s:Store,day:string){
  const habits=s.habits,done=(h:Store['habits'][number])=>(h.logs[day]||0)>=h.target;
@@ -119,7 +151,7 @@ async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?
  const cmd=text.split(/\s+/)[0].split('@')[0];
  if(cmd==='/today'){await sendToday(id,s,day);return;}
  if(cmd==='/tomorrow'){await sendToday(id,s,shift(day,1),'Завтра');return;}
- if(cmd==='/tasks'){await list(id,s,s.tasks.filter(t=>!t.completed),'Активные задачи');return;}
+ if(cmd==='/tasks'){await list(id,s.tasks.filter(t=>!t.completed),day);return;}
  if(cmd==='/week'||cmd==='/month'){await send(id,report(s,day,cmd==='/week'?'week':'month',c));return;}
  if(cmd==='/focus'){await send(id,daily({...s,tasks:[],habits:[],routines:[]},day,{...c,dailyHabits:false,dailyRoutines:false,dailyFocus:true}));return;}
  if(cmd==='/habits'){await sendHabits(id,s,day);return;}
@@ -131,7 +163,7 @@ async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?
  if(pending&&pending.kind!=='add'){const t=s.tasks.find(t=>t.id===pending.id);if(!t){await patchLink(l.user_id,{pending:null});return;}let p:any={};if(pending.kind==='title'){if(text.length>500)throw Error('Invalid title');p.title=text;}else if(pending.kind==='date'){if(text==='без даты')p={date:'',start:'',end:'',endDate:undefined,reminder:undefined};else{const m=text.match(/^(\d{4}-\d{2}-\d{2})(?:\s+(([01]\d|2[0-3]):[0-5]\d))?$/);if(!m||localDate(asDate(m[1]))!==m[1]){await send(id,'Неверный формат даты. Попробуй ещё раз.');return;}p={date:m[1],start:m[2]||'',end:'',endDate:undefined,reminder:undefined};}}else if(pending.kind==='priority'){if(!['MIT','High','Buffer','Urgent','нет'].includes(text)){await send(id,'Выбери MIT, High, Buffer, Urgent или нет.');return;}p.priority=text==='нет'?'':text;}else if(pending.kind==='list'){const list=s.lists.find(l=>l.name.toLowerCase()===text.toLowerCase());if(!list&&text!=='нет'){await send(id,'Список не найден.');return;}p={listId:list?.id||'',folderId:list?.folderId||''};}
  const n=await updateTask(l,t.id,'edit',p);await patchLink(l.user_id,{pending:null});const item=n.tasks.find(x=>x.id===t.id)!;await htmlSend(id,taskCard(item,n,'Задача изменена'),taskButtons(item));return;}
  const parsed=parse(text,day);const tid='tg-'+u.update_id;const task={id:tid,title:'',date:'',start:'',end:'',priority:'',listId:'',folderId:'',completed:false,notes:'',createdAt:Date.now(),...parsed} as Task;
- await mutate(l.user_id,s=>s.tasks.some(t=>t.id===tid)||s.trash?.some(t=>t.id===tid)?s:{...s,tasks:[...s.tasks.map(t=>task.priority==='MIT'&&t.date===task.date&&t.priority==='MIT'?{...t,priority:'' as Priority}:t),task]});await patchLink(l.user_id,{pending:null});await htmlSend(id,taskCard(task,s,'Задача добавлена'),taskButtons(task));
+ await mutate(l.user_id,s=>s.tasks.some(t=>t.id===tid)||s.trash?.some(t=>t.id===tid)?s:{...s,tasks:[...s.tasks.map(t=>task.priority==='MIT'&&t.date===task.date&&t.priority==='MIT'?{...t,priority:'' as Priority}:t),task]});await patchLink(l.user_id,{pending:null});await htmlSend(id,addedTaskCard(task,s,day,c),taskButtons(task));
  }catch(e){await send(id,'Не удалось выполнить действие. Проверь формат или синхронизацию планера.').catch(()=>{});console.error('telegram update failed');}}
 async function deliver(l:Link,key:string,text:string,rows:any[][]=[]){const k=l.user_id+':'+key;if(!await claim(k))return;try{await send(l.chat_id,text,rows)}catch{await db('planner_telegram_events?key='+eq(k),'DELETE');throw Error('Delivery failed');}}
 async function tick(){const links=await db('planner_telegram_links?chat_id=not.is.null') as Link[];let errors=0;for(const l of links){try{const c=settings(l.settings);if(!c.enabled)continue;const {date,time}=clock(c.timezone);const quiet=c.quietStart!==c.quietEnd&&(c.quietStart<c.quietEnd?time>=c.quietStart&&time<c.quietEnd:time>=c.quietStart||time<c.quietEnd);if(quiet)continue;const s=(await state(l.user_id)).data;const near=(t:string)=>time>=t&&Date.parse(date+'T'+time+'Z')-Date.parse(date+'T'+t+'Z')<15*60000;const rows=[[btn('Сегодня','today'),btn('Добавить','add')],[open]];
