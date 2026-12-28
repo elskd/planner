@@ -15,7 +15,7 @@ async function db(path:string,method='GET',body?:unknown,prefer='return=represen
  const r=await fetch(URL+'/rest/v1/'+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:prefer},body:body===undefined?undefined:JSON.stringify(body)});
  if(!r.ok)throw Error('Database '+r.status); return r.status===204?[]:await r.json();
 }
-async function tg(method:string,body:unknown){if(!TOKEN)throw Error('Bot token missing');const r=await fetch('https://api.telegram.org/bot'+TOKEN+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)throw Error('Telegram '+r.status);return j.result;}
+async function tg(method:string,body:unknown){if(!TOKEN)throw Error('Bot token missing');const r=await fetch('https://api.telegram.org/bot'+TOKEN+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok){if(method==='editMessageText'&&j.error_code===400){const reason=String(j.description||'').toLowerCase();if(reason.includes('message is not modified'))return null;if(reason.includes('message to edit not found')||reason.includes("message can't be edited")||reason.includes('message can not be edited'))throw Error('Telegram message not editable');}throw Error('Telegram '+r.status);}return j.result;}
 const send=(chat:number|string,text:string,rows:any[][]=[])=>tg('sendMessage',{chat_id:chat,text:text.slice(0,3900),...(rows.length?{reply_markup:{inline_keyboard:rows}}:{})});
 const btn=(text:string,callback_data:string)=>({text,callback_data});
 const open={text:'Открыть планер',url:APP};
@@ -75,11 +75,18 @@ function todayMessage(tasks:Task[],day:string,heading='Сегодня'){
  if(remaining)sections[3]+='\nЕщё задач: '+remaining;
  return sections.join('\n\n');
 }
-async function sendToday(chat:number,s:Store,day:string,heading='Сегодня'){
+async function sendToday(chat:number,s:Store,day:string,heading='Сегодня',messageId?:number){
  const tasks=s.tasks.filter(t=>t.date===day);
- await tg('sendMessage',{chat_id:chat,text:todayMessage(tasks,day,heading),parse_mode:'HTML',reply_markup:{inline_keyboard:[[btn('+ Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])]}});
+ await htmlSend(chat,todayMessage(tasks,day,heading),[[btn('+ Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])],messageId);
 }
-const htmlSend=(chat:number,text:string,rows:any[][]=[])=>tg('sendMessage',{chat_id:chat,text,parse_mode:'HTML',...(rows.length?{reply_markup:{inline_keyboard:rows}}:{})});
+async function htmlSend(chat:number,text:string,rows:any[][]=[],messageId?:number){
+ const body={chat_id:chat,text,parse_mode:'HTML',...(rows.length?{reply_markup:{inline_keyboard:rows}}:{})};
+ if(typeof messageId==='number'&&Number.isSafeInteger(messageId)&&messageId>0){
+  try{return await tg('editMessageText',{...body,message_id:messageId,reply_markup:{inline_keyboard:rows}});}
+  catch(e){if(!(e instanceof Error)||e.message!=='Telegram message not editable')throw e;}
+ }
+ return tg('sendMessage',body);
+}
 function compact(value:string,max=100){const v=value.replace(/\s+/g,' ').trim();return v.length>max?v.slice(0,max-1).replace(/[\uD800-\uDBFF]$/,'')+'…':v;}
 function taskLine(t:Task,max=100){const label=todayEscape((/^\d{2}:\d{2}$/.test(t.start)?t.start+' — ':'')+compact(t.title,max));return t.completed?'✓ <s>'+label+'</s>':(t.skipped?'– ':'○ ')+label;}
 function taskCard(t:Task,s:Store,heading:string){
@@ -114,24 +121,35 @@ function addedTaskCard(t:Task,s:Store,day:string,c:Settings){
  const info=['📅 '+dateLabel(t.date,day),'🕒 '+(/^\d{2}:\d{2}$/.test(t.start)?t.start:'Без времени'),'🔔 '+reminderLabel(t,c,day),'📁 '+compact(s.lists.find(l=>l.id===t.listId)?.name||'Входящие',100)];
  return '✅ <b>Задача добавлена</b>\n\n'+title+'\n\n'+info.map(todayEscape).join('\n');
 }
-async function list(chat:number,tasks:Task[],day:string){
+async function list(chat:number,tasks:Task[],day:string,messageId?:number){
  const key=(t:Task)=>t.date&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&localDate(asDate(t.date))===t.date?t.date:'';
  const ordered=[...tasks].sort((a,b)=>(key(a)||'9999-99-99').localeCompare(key(b)||'9999-99-99'));
  const shown=ordered.slice(0,30),groups=new Map<string,Task[]>();
  for(const t of shown){const date=key(t);const group=groups.get(date);if(group)group.push(t);else groups.set(date,[t]);}
  const sections=[...groups].map(([date,items])=>'<b>'+todayEscape(dateLabel(date,day))+'</b>\n'+items.map(t=>taskLine(t,72)).join('\n'));
  const text='<b>Активные задачи · '+tasks.length+'</b>\n\n'+(sections.length?sections.join('\n\n'):'Нет задач')+(tasks.length>shown.length?'\n\nЕщё задач: '+(tasks.length-shown.length):'');
- await htmlSend(chat,text,[[btn('+ Добавить','add'),open],...shown.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])]);
+ await htmlSend(chat,text,[[btn('+ Добавить','add'),open],...shown.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])],messageId);
 }
-async function sendHabits(chat:number,s:Store,day:string){
+async function sendHabits(chat:number,s:Store,day:string,messageId?:number){
  const habits=s.habits,done=(h:Store['habits'][number])=>(h.logs[day]||0)>=h.target;
  const pct=habits.length?Math.round(habits.filter(done).length*100/habits.length):0,filled=Math.round(pct/10);
  const shown=habits.slice(0,30);
  const lines=shown.map(h=>{const label=todayEscape(compact(h.title,75)+' · '+compact(String(h.logs[day]||0),12)+'/'+compact(String(h.target),12));return done(h)?'✓ <s>'+label+'</s>':'○ '+label;});
- await htmlSend(chat,'<b>Привычки</b>\n\n'+pct+'%  '+'━'.repeat(filled)+'─'.repeat(10-filled)+'\n\n'+(lines.length?lines.join('\n'):'Нет привычек')+(habits.length>shown.length?'\nЕщё привычек: '+(habits.length-shown.length):''),habits.slice(0,20).map(h=>[btn((done(h)?'↩️ ':'☑️ ')+h.title.slice(0,35),'habit:'+h.id+':'+(done(h)?'undo':'done'))]));
+ await htmlSend(chat,'<b>Привычки</b>\n\n'+pct+'%  '+'━'.repeat(filled)+'─'.repeat(10-filled)+'\n\n'+(lines.length?lines.join('\n'):'Нет привычек')+(habits.length>shown.length?'\nЕщё привычек: '+(habits.length-shown.length):''),habits.slice(0,20).map(h=>[btn((done(h)?'↩️ ':'☑️ ')+h.title.slice(0,35),'habit:'+h.id+':'+(done(h)?'undo':'done'))]),messageId);
 }
 async function updateTask(l:Link,id:string,mode:string,value?:any){return mutate(l.user_id,s=>{const t=s.tasks.find(t=>t.id===id);if(!t)return s;let tasks=s.tasks;let trash=s.trash;if(mode==='done'||mode==='undo'){if(t.completed===(mode==='done')&&!t.skipped)return s;tasks=withRecurring(tasks,id,{completed:mode==='done',skipped:false,completedAt:mode==='done'?Date.now():undefined});}else if(mode==='delete'){tasks=tasks.filter(t=>t.id!==id);trash=[...(trash||[]),{...t,deletedAt:Date.now()}];}else{tasks=tasks.map(x=>x.id===id?{...x,...value}:value?.priority==='MIT'&&x.date===(value.date??t.date)&&x.priority==='MIT'?{...x,priority:''}:x);}
  return reconcileActivity(s,{...s,tasks,trash});});}
+async function refreshTaskMessage(chat:number,s:Store,t:Task,op:string,day:string,c:Settings,message:any){
+ const messageId=message?.message_id;
+ const first=typeof message?.text==='string'?message.text.split('\n')[0]:'';
+ const sentDay=typeof message?.date==='number'&&message.date>0?clock(c.timezone,new Date(message.date*1000)).date:day;
+ if(/^Сегодня(?:,| ·|$)/.test(first)){await sendToday(chat,s,sentDay,'Сегодня',messageId);return;}
+ if(/^Завтра(?:,| ·|$)/.test(first)){await sendToday(chat,s,shift(sentDay,1),'Завтра',messageId);return;}
+ const oldDate=first.match(/^(\d{4}-\d{2}-\d{2}) · \d+$/);
+ if(oldDate){await sendToday(chat,s,oldDate[1],'Завтра',messageId);return;}
+ if(/^Активные задачи(?: ·|$)/.test(first)){await list(chat,s.tasks.filter(x=>!x.completed),day,messageId);return;}
+ await htmlSend(chat,taskCard(t,s,op==='done'?'Задача выполнена':'Задача возвращена'),taskButtons(t),messageId);
+}
 async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?.chat||cb?.message?.chat,from=m?.from||cb?.from;if(chat?.type!=='private'||!from||chat.id!==from.id||from.is_bot)return;const id=chat.id;const text=typeof m?.text==='string'?m.text.trim():'';const action=cb?.data||'';if(cb)await tg('answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
  if(/^\/start\s+[a-f0-9]{64}$/.test(text)){const h=await hash(text.split(/\s+/)[1]);const found=(await db('planner_telegram_links?pairing_hash='+eq(h)+'&pairing_expires=gt.'+encodeURIComponent(new Date().toISOString())+'&chat_id=is.null'))[0];if(!found||await chatLink(id)){await send(id,'Код недействителен или аккаунт уже подключён.');return;}
  const result=await db('planner_telegram_links?user_id='+eq(found.user_id)+'&pairing_hash='+eq(h)+'&chat_id=is.null&pairing_expires=gt.'+encodeURIComponent(new Date().toISOString()),'PATCH',{chat_id:id,pairing_hash:null,pairing_expires:null,linked_at:new Date().toISOString()});await send(id,result.length?'Аккаунт It Girl Planner подключён! /today — задачи, /help — команды.':'Код уже использован.');return;}
@@ -139,8 +157,8 @@ async function handle(u:any){const m=u.message,cb=u.callback_query;const chat=m?
  if(!await claim('u:'+u.update_id))return;
  try{const s=(await state(l.user_id)).data;
  if(action==='add'||text==='/add'){await patchLink(l.user_id,{pending:{kind:'add'}});await htmlSend(id,'<b>Новая задача</b>\n\nНапиши задачу, например:\nЗавтра в 15:00 обновить портфолио.');return;}
- if(action){const [op,tid,arg]=action.split(':');const t=s.tasks.find(t=>t.id===tid);if(op==='habit'){const h=s.habits.find(h=>h.id===tid);if(h){await mutate(l.user_id,st=>{const current=st.habits.find(x=>x.id===tid);if(!current)return st;return reconcileActivity(st,{...st,habits:st.habits.map(x=>x.id===tid?{...x,logs:{...x.logs,[day]:arg==='undo'?0:x.target},skipped:(x.skipped||[]).filter(d=>d!==day)}:x)});});await htmlSend(id,'<b>'+(arg==='undo'?'Привычка возвращена':'Привычка выполнена')+'</b>\n\n'+(arg==='undo'?'○ ':'✓ <s>')+todayEscape(compact(h.title,200))+(arg==='undo'?'':'</s>'));}return;}if(op==='today'){await sendToday(id,s,day);return;}if(!t){await send(id,'Задача больше не существует.');return;}
- if(op==='done'||op==='undo'){const n=await updateTask(l,tid,op);const item=n.tasks.find(t=>t.id===tid)!;await htmlSend(id,taskCard(item,n,op==='done'?'Задача выполнена':'Задача возвращена'),taskButtons(item));return;}
+ if(action){const [op,tid,arg]=action.split(':');const t=s.tasks.find(t=>t.id===tid);if(op==='habit'){const h=s.habits.find(h=>h.id===tid);if(h){await mutate(l.user_id,st=>{const current=st.habits.find(x=>x.id===tid);if(!current)return st;return reconcileActivity(st,{...st,habits:st.habits.map(x=>x.id===tid?{...x,logs:{...x.logs,[day]:arg==='undo'?0:x.target},skipped:(x.skipped||[]).filter(d=>d!==day)}:x)});});await sendHabits(id,(await state(l.user_id)).data,day,cb?.message?.message_id);}return;}if(op==='today'){await sendToday(id,s,day);return;}if(!t){await send(id,'Задача больше не существует.');return;}
+ if(op==='done'||op==='undo'){await updateTask(l,tid,op);const n=(await state(l.user_id)).data;const item=n.tasks.find(t=>t.id===tid);if(item)await refreshTaskMessage(id,n,item,op,day,c,cb?.message);return;}
  if(op==='del'){await htmlSend(id,'<b>Переместить в корзину?</b>\n\n'+todayEscape(compact(t.title,500)),[[btn('🗑️ Да, удалить','delete:'+tid),btn('Отмена','edit:'+tid)]]);return;}
  if(op==='delete'){await updateTask(l,tid,'delete');await htmlSend(id,'<b>Задача перемещена в корзину</b>\n\n'+todayEscape(compact(t.title,500)));return;}
  if(op==='edit'){await htmlSend(id,taskCard(t,s,'Редактирование задачи'),[[btn('Название','field:'+tid+':title'),btn('Дата и время','field:'+tid+':date')],[btn('Приоритет','field:'+tid+':priority'),btn('Список / проект','field:'+tid+':list')],...taskButtons(t).filter((_,i)=>i===1)]);return;}
