@@ -30,4 +30,9 @@ const old=[{id:'old',title:'Legacy',description:'Original text',start,end,steps:
 const imported=legacyImport(INITIAL,old,today);assert.equal(imported.challenges?.[0].title,'Legacy');assert.equal(imported.challenges?.[0].outcome,'achieved');
 assert.equal(legacyImport(imported,old,today),imported);
 const removed={...imported,challenges:[]};assert.equal(legacyImport(removed,old,today),removed);
+const withMilestone={...c,milestones:[{id:'m1',title:'25%',target:62500}]};
+const milestoneState=settleChallenges({...INITIAL,challenges:[withMilestone]},today);
+assert.ok(milestoneState.challenges![0].events.some(e=>e.id===c.id+':milestone:m1'));
+assert.equal(settleChallenges(milestoneState,today),milestoneState);
+assert.equal(metrics({...finalized,logs:[]},INITIAL,today).value,250000);
 console.log('Challenge model: all tests passed');
