@@ -13,7 +13,7 @@ export type PlanItem={id:string;title:string;completed:boolean;date:string};
 export type PeriodPlan={focusCompleted?:boolean;id:string;focus:string;items:PlanItem[]};
 export type Routine={trackingStart?:string;id:string;title:string;listId?:string;icon:string;days:number[];items:{id:string;title:string}[];logs:Record<string,string[]>};
 export type TrashedTask=Task & {deletedAt:number};
-export type Store={trash?:TrashedTask[];routines?:Routine[];priorityColors?:Partial<Record<'MIT'|'High'|'Buffer'|'Urgent',{bg:string;fg:string}>>;goalCategories?:GoalCategory[];mainGoalId?:string;goalLinks?:GoalLink[];goalAttendance?:GoalAttendance[];regularActions?:RegularAction[];plans?:PeriodPlan[];tagNames?:string[];homePage?:string;mobileTabs?:string[];character?:Character;notes?:Note[];noteFolders?:NoteFolder[];goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
+export type Store={challenges?:import('./challengeModel').Challenge[];challengeLegacyIds?:string[];trash?:TrashedTask[];routines?:Routine[];priorityColors?:Partial<Record<'MIT'|'High'|'Buffer'|'Urgent',{bg:string;fg:string}>>;goalCategories?:GoalCategory[];mainGoalId?:string;goalLinks?:GoalLink[];goalAttendance?:GoalAttendance[];regularActions?:RegularAction[];plans?:PeriodPlan[];tagNames?:string[];homePage?:string;mobileTabs?:string[];character?:Character;notes?:Note[];noteFolders?:NoteFolder[];goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
 export const INITIAL:Store={tasks:[],trash:[],habits:[],folders:[],lists:[],theme:'light',accent:'#F4CEDD',size:'normal',density:'normal'};
 export function load():Store{try{const raw=localStorage.getItem('itgirl-foundation-v1');if(raw){const o=JSON.parse(raw) as Partial<Store>;return {...INITIAL,...o,tasks:Array.isArray(o.tasks)?o.tasks:[],trash:Array.isArray(o.trash)?o.trash:[],habits:Array.isArray(o.habits)?o.habits:[],folders:Array.isArray(o.folders)?o.folders:[],lists:Array.isArray(o.lists)?o.lists:[]}}}catch{}return INITIAL}
 export function localDate(d=new Date()):string{return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -30,4 +30,5 @@ export type GoalAction={id:string;title:string;kind:'check'|'number'|'habit'|'re
 export type RegularAction={id:string;title:string;category?:string;period:'day'|'week'|'month';target?:number;logs:Record<string,number>;createdAt:number;showedUpMode?:'each'|'day'|'none'};
 export type GoalLink={id:string;goalId:string;sourceType:'list'|'task'|'habit'|'regular'|'routine';sourceId:string;createdAt:number};
 export type GoalAttendance={id:string;goalId:string;sourceType:'task'|'habit'|'regular';sourceId:string;date:string;count:number;title?:string;dailyCredit?:number};
+
 
