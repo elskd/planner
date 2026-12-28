@@ -82,7 +82,7 @@ html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>b
 
 
 /* Approved 05 Capsule — Planner subsection navigation only. */
-html body .app-shell .planner-content > .tabs.planner-tabs {
+html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) {
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)!important;
   gap:4px!important;
@@ -92,7 +92,7 @@ html body .app-shell .planner-content > .tabs.planner-tabs {
   border-radius:999px!important;
   background:var(--card)!important;
 }
-html body .app-shell .planner-content > .tabs.planner-tabs > button {
+html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button {
   height:44px!important;
   min-width:0!important;
   width:100%!important;
@@ -104,33 +104,35 @@ html body .app-shell .planner-content > .tabs.planner-tabs > button {
   color:var(--muted)!important;
   box-shadow:none!important;
 }
-html body .app-shell .planner-content > .tabs.planner-tabs > button.active {
+html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button.active {
   background:#f1dfe7!important;
   color:#873d5b!important;
   font-weight:600;
 }
-html body .app-shell .planner-content > .tabs.planner-tabs > button.active svg {
+html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button.active svg {
   color:#a65e80!important;
 }
-html[data-theme="dark"] body .app-shell .planner-content > .tabs.planner-tabs > button.active {
+html[data-theme="dark"] body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button.active {
   background:color-mix(in srgb,#a65e80 30%,var(--card))!important;
   color:#f1dfe7!important;
 }
 @container planner-tabs (max-width:600px) {
-  html body .app-shell .planner-content > .tabs.planner-tabs > button {
+  html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button {
     height:38px!important;
     padding:0 2px!important;
     gap:3px!important;
     font-size:clamp(10px,2.5cqi,13px)!important;
   }
-  html body .app-shell .planner-content > .tabs.planner-tabs .planner-tab-full {display:none!important}
-  html body .app-shell .planner-content > .tabs.planner-tabs .planner-tab-short {display:inline!important}
+  html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) .planner-tab-full {display:none!important}
+  html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) .planner-tab-short {display:inline!important}
 }
 @container planner-tabs (max-width:340px) {
-  html body .app-shell .planner-content > .tabs.planner-tabs > button {
+  html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) > button {
     padding:2px 0!important;
     gap:2px!important;
     flex-direction:column;
     font-size:10px!important;
   }
 }
+
+html body .app-shell .goals-redesign .tabs.goal-subsections.planner-tabs {grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;}
