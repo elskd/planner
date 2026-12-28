@@ -46,8 +46,9 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  const registry=source.match(/const NAV[^\n]+/g)?.[0]||'';
  for(const m of registry.matchAll(/key:\s*['"]([^'"]+)['"]/g))routes.push('#'+m[1]);
  assert.ok(routes.includes('#goals')&&routes.includes('#planner'),'Navigation discovery failed');
- for(const route of new Set(routes)){
- await page.goto(base+route);
+ for(const route of [...new Set(routes)].sort((a,b)=>a==='#challenges'?-1:b==='#challenges'?1:0)){
+ // Force a full navigation: hash-only page.goto does not reinitialize the React route.
+ await page.goto(base+'?visual='+encodeURIComponent(route)+route);
  await page.locator('.workspace').waitFor();
  await page.evaluate(m=>document.documentElement.dataset.theme=m,mode);
  const slug=route.replace(/[^a-z0-9_-]/gi,'_');
@@ -95,6 +96,26 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  await page.getByText('С чего начнём?',{exact:true}).waitFor();
  await page.locator('.ai-tabs>button').first().click();
  await page.getByText('Синтетический ответ для проверки интерфейса.').waitFor();
+ }
+ if(route==='#challenges'){
+ await page.getByRole('button',{name:'Челлендж',exact:true}).click();
+ await page.getByPlaceholder('Накопить 250 000 ₽ за месяц').fill('Накопить 250 000 ₽ за месяц');
+ for(let i=0;i<3;i++)await page.getByRole('button',{name:'Далее',exact:true}).click();
+ await page.getByRole('button',{name:'Создать челлендж',exact:true}).click();
+ await page.getByRole('button',{name:'Записать прогресс',exact:true}).click();
+ await page.getByLabel('Значение',{exact:true}).fill('85000');
+ await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+ await page.getByRole('button',{name:'Обзор',exact:true}).click();
+ await page.locator('.ch-hero strong').first().waitFor();
+ assert.match(await page.locator('.ch-hero strong').first().innerText(),/85\s000/);
+ assert.equal(await page.locator('.ch-hero [role=progressbar]').first().getAttribute('aria-valuenow'),'34');
+ assert.ok(await page.locator('.ch-panel').evaluate(n=>n.getBoundingClientRect().width<=innerWidth+2),'Challenge panel overflow');
+ await page.screenshot({path:output+'/'+name+'-challenge-detail.png',fullPage:true});
+ await page.getByRole('button',{name:'Закрыть',exact:true}).last().click();
+ await page.getByRole('button',{name:'Список',exact:true}).click();
+ await page.getByRole('button',{name:'Карточки',exact:true}).click();
+ await page.getByRole('button',{name:'Галерея',exact:true}).click();
+ await page.locator('.ch-card').first().waitFor();
  }
  if(route==='#goals'){
  await page.locator('.goal-subsections>button').first().click();
