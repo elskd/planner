@@ -101,7 +101,7 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  await page.getByRole('button',{name:'Челлендж',exact:true}).click();
  await page.getByPlaceholder('Накопить 250 000 ₽ за месяц').fill('Накопить 250 000 ₽ за месяц');
  for(let i=0;i<3;i++)await page.getByRole('button',{name:'Далее',exact:true}).click();
- await page.getByRole('button',{name:'Создать челлендж',exact:true}).click();
+ await page.getByRole('dialog',{name:'Новый челлендж'}).getByRole('button',{name:'Создать челлендж',exact:true}).click();
  await page.getByRole('button',{name:'Записать прогресс',exact:true}).click();
  await page.getByLabel('Значение',{exact:true}).fill('85000');
  await page.getByRole('button',{name:'Сохранить',exact:true}).click();
