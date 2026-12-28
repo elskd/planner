@@ -20,8 +20,8 @@ globalThis.fetch=async (url,options)=>{
  if(url.endsWith('/v1/models'))return response({data:[{id:'gpt-6.1-terra'},{id:'gpt-transcribe'}]});
  if(url.endsWith('/v1/responses/input_tokens')){counts++;return response({input_tokens:100});}
  if(url.endsWith('/v1/responses')){
-  paid++;const p=JSON.parse(options.body);assert.equal(p.store,false);assert.equal(p.service_tier,'default');assert.ok(p.instructions.includes('autonomy'));assert.ok(JSON.stringify(p.input).includes('Synthetic memory'));
-  return response({model:p.model,status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({reply:'Synthetic answer',tasks:[{title:'Synthetic task',date:'2026-12-27',goal_id:'unshared'}]})}]}],usage:{input_tokens:100,output_tokens:30}});
+  paid++;const p=JSON.parse(options.body);assert.equal(p.store,false);assert.equal(p.service_tier,'default');assert.ok(p.instructions.includes('autonomy'));assert.ok(p.instructions.includes('2026-12-28'));assert.ok(p.instructions.includes('relative dates'));assert.ok(JSON.stringify(p.input).includes('Synthetic memory'));
+  return response({model:p.model,status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({reply:'Synthetic answer',tasks:[{title:'Synthetic task',date:'2026-12-29',goal_id:'unshared'},{title:'Invalid date',date:'2026-02-31',goal_id:'unshared'}]})}]}],usage:{input_tokens:100,output_tokens:30}});
  }
  if(url.endsWith('/v1/audio/transcriptions')){paid++;assert.equal(options.body.get('model'),'gpt-transcribe');return response({text:'Synthetic transcript'});}
  throw Error('unexpected network '+url);
@@ -40,8 +40,8 @@ held=false;assert.equal((await invoke({action:'conversation',chat:'choose',messa
 const image={name:'test.png',kind:'image',mime:'image/png',data:'AA=='};
 assert.equal((await invoke({action:'conversation',chat:'choose',message:'test',attachments:[image]})).status,429);assert.equal(counts,0);
 held=true;
-const r=await (await invoke({action:'conversation',chat:'choose',message:'test',attachments:[image]})).json();
-assert.equal(r.turn.assistant_text,'Synthetic answer');assert.equal(r.turn.proposals[0].goal_id,'');assert.equal(paid,1);assert.equal(counts,1);assert.equal(settled,1);assert.deepEqual(saved.attachments,['test.png']);assert.ok(!JSON.stringify(saved).includes('AA=='));
+const r=await (await invoke({action:'conversation',chat:'choose',message:'test',local_date:'2026-12-28',attachments:[image]})).json();
+assert.equal(r.turn.assistant_text,'Synthetic answer');assert.equal(r.turn.proposals[0].goal_id,'');assert.equal(r.turn.proposals[0].date,'2026-12-29');assert.equal(r.turn.proposals[1].date,'');assert.equal(paid,1);assert.equal(counts,1);assert.equal(settled,1);assert.deepEqual(saved.attachments,['test.png']);assert.ok(!JSON.stringify(saved).includes('AA=='));
 assert.equal((await invoke({action:'transcribe',audio:'AA=='})).status,400);
 // Minimal 16 kHz PCM WAV, no personal audio.
 const buf=Buffer.alloc(32044);buf.write('RIFF',0);buf.writeUInt32LE(buf.length-8,4);buf.write('WAVEfmt ',8);buf.writeUInt32LE(16,16);buf.writeUInt16LE(1,20);buf.writeUInt16LE(1,22);buf.writeUInt32LE(16000,24);buf.writeUInt32LE(32000,28);buf.writeUInt16LE(2,32);buf.writeUInt16LE(16,34);buf.write('data',36);buf.writeUInt32LE(buf.length-44,40);
