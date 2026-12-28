@@ -2,3 +2,24 @@
 @media(max-width:1100px){.ch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ch-view-compact{grid-template-columns:1fr}}@media(max-width:650px){.ch-grid,.ch-view-cards{grid-template-columns:1fr;gap:16px}.ch-page{gap:16px}.ch-stats{gap:8px}.ch-stats>div{padding:11px 9px}.ch-stats small{font-size:11px}.ch-stats b{font-size:18px}.ch-toolbar{flex-wrap:wrap}.ch-toolbar>.ch-tabs{flex:1;min-width:0}.ch-tabs button{font-size:12px;padding:9px 8px}.ch-panel{width:100%;height:100%;height:100dvh}.ch-panel-head{padding:16px}.ch-panel-scroll{padding:16px}.ch-panel-foot{padding:14px 16px max(14px,env(safe-area-inset-bottom))}.ch-card-body{padding:16px}.ch-card-compact .ch-card-body{display:flex;gap:8px}.ch-wizard-nav button{font-size:12px;padding:8px}.ch-primary,.ch-secondary{font-size:12px;padding:8px 10px}.ch-hero>strong{font-size:28px}.ch-date{white-space:nowrap}}
 @media(max-width:650px){.ch-toolbar:has(>.ch-tabs)>.ch-tabs{flex:1 1 100%;justify-content:space-between;overflow:visible}.ch-toolbar:has(>.ch-tabs)>.ch-primary{margin-left:auto}.ch-toolbar:not(:has(>.ch-tabs))>.ch-search{flex:1;min-width:100px;width:0;max-width:none}.ch-panel .ch-stats b{font-size:clamp(13px,3.8vw,16px);line-height:1.2}.ch-panel .ch-stats>div{padding:10px 8px}}
 .ch-panel-scroll{min-height:0}.ch-panel-scroll>*{flex-shrink:0}.ch-panel-scroll>.ch-tabs,.ch-panel-scroll>.ch-wizard-nav{position:sticky;top:0;z-index:2;background:var(--card);flex-shrink:0}.ch-panel .ch-stats b{font-size:clamp(15px,1.35vw,19px)}.ch-panel .ch-stats>div{padding:14px 12px}@media(max-width:650px){.ch-panel .ch-stats b{font-size:clamp(13px,3.8vw,16px)}.ch-panel .ch-stats>div{padding:10px 8px}}
+
+/* Native date values can have a larger intrinsic width in iOS WebKit. */
+.ch-date-field{position:relative;display:flex;align-items:center;min-width:0;max-width:100%;width:100%;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);box-sizing:border-box;padding:0 12px;overflow:hidden;font-size:16px;white-space:nowrap}
+.ch-date-field>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ch-panel .ch-date-field>input[type=date]{position:absolute;inset:0;width:100%!important;min-width:0!important;max-width:100%!important;height:100%;box-sizing:border-box;opacity:0;cursor:pointer;padding:0!important;border:0!important;-webkit-appearance:none;appearance:none}
+.ch-date-field>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.ch-date-field:focus-within{outline:2px solid var(--accent-strong);outline-offset:-2px}
+.ch-panel .ch-two,.ch-panel .ch-two>label{min-width:0;max-width:100%}
+.ch-panel .ch-line>.ch-date-field{flex:1;min-width:0}
+@media(max-width:760px){
+ .workspace:not(.calendar-workspace):has(>.single-workspace>main>.ch-page){padding-top:0!important}
+ .workspace:not(.calendar-workspace):has(>.single-workspace>main>.ch-page)>.topline{position:sticky!important;top:0;left:auto;right:auto;background:var(--bg)!important;border-bottom:0!important}
+ .workspace:has(>.single-workspace>main>.ch-page)>.single-workspace>main>.page-heading{padding-top:var(--section-heading-top,28px)!important}
+ .ch-overlay{top:var(--ch-viewport-top,0px);bottom:auto;height:var(--ch-viewport-height,100dvh);overflow:hidden}
+ .ch-panel{width:100%;height:100%;max-height:100%;min-height:0}
+ .ch-panel-scroll{overflow-x:hidden;-webkit-overflow-scrolling:touch}
+ .ch-panel input:not([type=checkbox]),.ch-panel textarea,.ch-panel select,.ch-date-field{font-size:16px}
+ .ch-date-field{padding-inline:9px;font-size:clamp(13px,3.8vw,16px)}
+ .ch-card:hover{border-color:var(--border)}
+}
+@media(hover:none){.ch-card:hover{border-color:var(--border)}}
