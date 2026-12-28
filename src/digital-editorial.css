@@ -79,3 +79,48 @@ html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>b
  background:var(--accent)!important;color:#151515!important;border-radius:6px 6px 0 0!important
 }
 html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>button.active svg{color:#a65e80}
+
+
+/* Approved 05 Capsule — Planner subsection navigation only. */
+html body .app-shell .planner-content > .tabs.planner-tabs {
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px!important;
+  box-sizing:border-box;
+  padding:4px!important;
+  border:1px solid var(--border)!important;
+  border-radius:999px!important;
+  background:var(--card)!important;
+}
+html body .app-shell .planner-content > .tabs.planner-tabs > button {
+  height:var(--ui-add-height);
+  padding:0 6px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  box-shadow:none!important;
+}
+html body .app-shell .planner-content > .tabs.planner-tabs > button.active {
+  background:#f1dfe7!important;
+  color:#873d5b!important;
+  font-weight:600;
+}
+html body .app-shell .planner-content > .tabs.planner-tabs > button.active svg {
+  color:#a65e80!important;
+}
+html[data-theme="dark"] body .app-shell .planner-content > .tabs.planner-tabs > button.active {
+  background:color-mix(in srgb,#a65e80 30%,var(--card))!important;
+  color:#f1dfe7!important;
+}
+@container planner-tabs (min-width:821px) {
+  html body .app-shell .planner-content > .tabs.planner-tabs {
+    grid-template-columns:1fr 1.15fr 1.65fr 1fr 1fr;
+  }
+}
+@container planner-tabs (max-width:340px) {
+  html body .app-shell .planner-content > .tabs.planner-tabs > button {
+    padding:2px 0!important;
+    gap:2px;
+  }
+}
