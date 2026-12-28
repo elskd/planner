@@ -77,7 +77,7 @@ function todayMessage(tasks:Task[],day:string){
 }
 async function sendToday(chat:number,s:Store,day:string){
  const tasks=s.tasks.filter(t=>t.date===day);
- await tg('sendMessage',{chat_id:chat,text:todayMessage(tasks,day),parse_mode:'HTML',reply_markup:{inline_keyboard:[[btn('Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩ ':'✓ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('⋯','edit:'+t.id)])]}});
+ await tg('sendMessage',{chat_id:chat,text:todayMessage(tasks,day),parse_mode:'HTML',reply_markup:{inline_keyboard:[[btn('+ Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩️ ':'☑️ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('✏️','edit:'+t.id)])]}});
 }
 async function list(chat:number,s:Store,tasks:Task[],heading:string){await send(chat,heading+' · '+tasks.length+'\n'+tasks.slice(0,30).map(t=>fmt(t,s)).join('\n'),[[btn('Добавить','add'),open],...tasks.slice(0,20).map(t=>[btn((t.completed?'↩ ':'✓ ')+t.title.slice(0,35),(t.completed?'undo:':'done:')+t.id),btn('⋯','edit:'+t.id)])]);}
 async function updateTask(l:Link,id:string,mode:string,value?:any){return mutate(l.user_id,s=>{const t=s.tasks.find(t=>t.id===id);if(!t)return s;let tasks=s.tasks;let trash=s.trash;if(mode==='done'||mode==='undo'){if(t.completed===(mode==='done')&&!t.skipped)return s;tasks=withRecurring(tasks,id,{completed:mode==='done',skipped:false,completedAt:mode==='done'?Date.now():undefined});}else if(mode==='delete'){tasks=tasks.filter(t=>t.id!==id);trash=[...(trash||[]),{...t,deletedAt:Date.now()}];}else{tasks=tasks.map(x=>x.id===id?{...x,...value}:value?.priority==='MIT'&&x.date===(value.date??t.date)&&x.priority==='MIT'?{...x,priority:''}:x);}
