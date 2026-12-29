@@ -565,23 +565,25 @@ export default function App(){
   const clear=()=>{box?.remove();box=null;start=null;dragged=false};
   const down=(e:PointerEvent)=>{
    if(e.pointerType!=='mouse'||e.button!==0||!(e.target instanceof Element))return;
-   const target=e.target,root=target.closest<HTMLElement>('.task-workspace');
+   const target=e.target; suppress=false; const main=target.closest<HTMLElement>('main');const root=target.closest<HTMLElement>('.task-workspace')||main;
    if(!root||!root.querySelector('.task-swipe-shell[data-task-id]')||target.closest('[role="dialog"],input,textarea,select,[contenteditable="true"]'))return;
    const row=target.closest<HTMLElement>('.task-swipe-shell[data-task-id]');
    if(row&&(e.metaKey||e.ctrlKey)&&row.dataset.taskId){e.preventDefault();e.stopPropagation();suppress=true;setSelectedTaskIds(v=>v.includes(row.dataset.taskId!)?v.filter(id=>id!==row.dataset.taskId):[...v,row.dataset.taskId!]);return}
-   if(row||target.closest('button,a,label,[role="button"],[draggable="true"]'))return;
+   if(target.closest('button,a,label,[role="button"],[draggable="true"]'))return;
+   if(row&&!e.shiftKey)return;
    suppress=false;start={x:e.clientX,y:e.clientY,root,base:[]};
   };
   const move=(e:PointerEvent)=>{
    if(!start)return;if(!(e.buttons&1)){clear();return}
    const x=Math.min(start.x,e.clientX),y=Math.min(start.y,e.clientY),w=Math.abs(e.clientX-start.x),h=Math.abs(e.clientY-start.y);
    if(!dragged&&Math.max(w,h)<5)return;
+   window.getSelection()?.removeAllRanges();
    if(!box){box=document.createElement('div');box.style.cssText='position:fixed;pointer-events:none;z-index:1100;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);box-sizing:border-box';document.body.appendChild(box)}
    dragged=true;e.preventDefault();Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
    const ids=new Set(start.base);for(const row of start.root.querySelectorAll<HTMLElement>('.task-swipe-shell[data-task-id]')){const r=row.getBoundingClientRect();if(r.width&&r.height&&r.right>=x&&r.left<=x+w&&r.bottom>=y&&r.top<=y+h&&row.dataset.taskId)ids.add(row.dataset.taskId)}
    setSelectedTaskIds(v=>{const next=[...ids];return v.length===next.length&&v.every((id,j)=>id===next[j])?v:next});
   };
-  const up=()=>{if(dragged)suppress=true;clear()};
+  const up=()=>{if(dragged){suppress=true;window.setTimeout(()=>{suppress=false},0)}clear()};
   const click=(e:MouseEvent)=>{if(suppress){suppress=false;e.preventDefault();e.stopPropagation()}};
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape')clear()};
   document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',clear);document.addEventListener('click',click,true);window.addEventListener('blur',clear);window.addEventListener('keydown',key);
