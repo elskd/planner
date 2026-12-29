@@ -43,7 +43,23 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  function saveSession(s:Session){if(!s||typeof s.access_token!=='string'||typeof s.refresh_token!=='string'||!s.user?.id)throw Error('Сервер не подтвердил авторизацию');const next={...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in};localStorage.setItem(SESSION,JSON.stringify(next));auth.current=next;setSession(next);return next}
  async function login(email:string,password:string,signup:boolean){setBusy(true);try{const s=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password});if(s?.access_token){base.current=null;blocked.current=false;firstLogin.current=!localStorage.getItem('itgirl-cloud-connected-'+s.user.id)&&!localStorage.getItem('itgirl-cloud-base-'+s.user.id);saveSession(s);setStatus('Подключение…')}else setStatus('Подтверди почту и затем войди.')}catch(e){setStatus(String(e instanceof Error?e.message:e))}finally{setBusy(false)}}
  async function sync(){if(blocked.current||!auth.current)return;window.clearTimeout(retryTimer.current);if(!navigator.onLine){setStatus('Нет интернета — изменения сохранены на устройстве');return}if(running.current){pending.current=true;return;}running.current=true;setStatus('Синхронизация…');const id=auth.current.user.id;try{
- let s=auth.current;if(!Number.isFinite(s.expires_at)||s.expires_at<Date.now()/1000+120){setStatus('Синхронизация: авторизация…');s=saveSession(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token}))}
+ const refresh=async()=>{
+ const stored=readSession();
+ if(!stored||stored.user.id!==id||auth.current?.user.id!==id)throw Error('Сессия изменена — войди снова');
+ auth.current=stored;setSession(stored);
+ if(Number.isFinite(stored.expires_at)&&stored.expires_at>=Date.now()/1000+120)return stored;
+ setStatus('Синхронизация: авторизация…');
+ try{
+ const next=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:stored.refresh_token});
+ if(auth.current?.user.id!==id||readSession()?.refresh_token!==stored.refresh_token)throw Error('Сессия изменена — повтори синхронизацию');
+ return saveSession(next);
+ }catch(e){
+ const latest=readSession();
+ if(latest?.user.id===id&&latest.refresh_token!==stored.refresh_token){auth.current=latest;setSession(latest);return latest}
+ throw e;
+ }
+ };
+ const s=navigator.locks?await navigator.locks.request(SESSION+'-refresh',refresh):await refresh();
  const path='/rest/v1/planner_state?user_id=eq.'+encodeURIComponent(id);
  setStatus('Синхронизация: получение данных…');const markerKey='itgirl-cloud-base-'+id;
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(markerKey)||'null');if(saved?.data&&Number.isFinite(saved.revision))base.current=saved}catch{}}
@@ -67,7 +83,7 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  else if(remote.revision!==base.current.revision||!same(remote.data,base.current.data)){if(!same(local,remote.data)){backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
  else if(!same(local,remote.data)){setStatus('Синхронизация: отправка данных…');const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result?.[0]?.data){pending.current=true;setStatus('Повторная синхронизация…');return}remember(result[0])}
  if(base.current){firstLogin.current=false;try{localStorage.setItem('itgirl-cloud-connected-'+id,'1');localStorage.setItem(marker,JSON.stringify(base.current))}catch{}}failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else if(base.current)setStatus('Синхронизировано');else setStatus('Сервер не подтвердил синхронизацию');
- }catch(e){failures.current++;pending.current=true;setStatus('Не синхронизировано: '+(e instanceof Error?e.message:String(e)))}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
+ }catch(e){failures.current++;const message=e instanceof Error?e.message:String(e);const expired=/invalid refresh token|refresh token.*(?:already used|not found|expired)/i.test(message);pending.current=!expired;if(expired){try{localStorage.setItem('itgirl-cloud-backup',JSON.stringify(current.current))}catch{}setStatus('Сессия истекла — войди снова. Локальные изменения сохранены.')}else setStatus('Не синхронизировано: '+message)}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
  useEffect(()=>{if(!session)return;const tick=()=>{if(document.visibilityState!=='hidden')void sync()};const timer=window.setInterval(()=>{if(!running.current&&!failures.current&&document.visibilityState!=='hidden')void sync()},15000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearTimeout(retryTimer.current);window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
  useEffect(()=>{
