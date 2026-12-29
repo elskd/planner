@@ -84,7 +84,7 @@ html[data-appearance="digital"] .tabs:is(.planner-tabs,.character-subsections)>b
 /* Approved 05 Capsule — Planner subsection navigation only. */
 html body .app-shell :is(.planner-content > .tabs.planner-tabs,.goals-redesign .tabs.goal-subsections.planner-tabs) {
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
   gap:4px!important;
   box-sizing:border-box;
   padding:4px!important;
