@@ -372,7 +372,7 @@ body .dp-panel .dp-grid>button,body .dp-floating.dp-endpoint .dp-grid>button{dis
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
  width:100%;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important
 }
-.planner-content>.tabs.planner-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.planner-content>.tabs.planner-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabs:is(.planner-tabs,.character-subsections)>button{
  display:flex!important;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;
  height:var(--ui-add-height);padding:0 2px 10px!important;margin:0!important;border:0!important;
