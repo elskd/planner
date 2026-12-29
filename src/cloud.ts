@@ -121,6 +121,8 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  applyRemote(remote.data);
  remember(remote);
  }else if(direction==='push'){
+ backup('itgirl-cloud-outgoing-backup',local);
+ backup('itgirl-cloud-remote-backup',remote.data);
  setStatus('Синхронизация: отправка данных…');
  const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');
  if(Array.isArray(result)&&result.length===0){pending.current=true;setStatus('Повторная синхронизация…');return}
