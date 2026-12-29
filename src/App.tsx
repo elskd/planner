@@ -730,7 +730,7 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
 .habit-planning-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .habit-planning-summary>div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;display:grid;gap:8px;min-width:0}
 .habit-planning-summary small{color:var(--muted);font-size:12px}
-.habit-planning-summary strong{font-size:26px;line-height:1.1}
+.habit-planning-summary strong{font-family:var(--ui-stat-font);font-size:var(--ui-stat-number-size);line-height:1.15;font-weight:var(--ui-stat-weight);letter-spacing:var(--ui-stat-tracking);font-variant-numeric:tabular-nums;color:var(--text);overflow-wrap:anywhere}
 .habit-planning-bars{display:flex;align-items:flex-end;gap:4px;height:22px}
 .habit-planning-bars i{flex:1;border-radius:4px;background:var(--surface)}
 .habit-planning-bars i.filled{background:var(--accent)}
