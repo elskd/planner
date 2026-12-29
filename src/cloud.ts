@@ -65,16 +65,31 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(markerKey)||'null');if(saved?.data&&Number.isFinite(saved.revision))base.current=saved}catch{}}
  const versions=await request(path+'&select=revision','GET',undefined,s.access_token);
  if(!Array.isArray(versions))throw Error('Не удалось получить версию данных');
- const known=base.current;
- const rows:Row[]=known&&versions[0]?.revision===known.revision?[known]:await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
+ const rows:Row[]=await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
  if(!Array.isArray(rows))throw Error('Некорректный ответ сервера синхронизации');const remote=rows[0];if(remote&&(!remote.data||typeof remote.data!=='object'||!Number.isFinite(remote.revision)))throw Error('Некорректные данные на сервере — локальные данные сохранены');setStatus('Синхронизация: объединение данных…');const local=current.current;
  const marker='itgirl-cloud-base-'+id;
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=saved?.data&&Number.isFinite(saved.revision)?saved:null}catch{}}
  const remember=(row:Row)=>{base.current=row;try{localStorage.setItem(marker,JSON.stringify(row))}catch{}};
- const backup=(key:string,value:Store)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
+ const backup=(key:string,value:Store)=>{
+ const serialized=JSON.stringify(value);
+ const previous=localStorage.getItem(key);
+ if(previous===serialized)return;
+ if(previous!==null){
+ const historyKey=key+'-history-'+id;
+ const history=JSON.parse(localStorage.getItem(historyKey)||'[]');
+ if(!Array.isArray(history))throw Error('Некорректная история резервных копий');
+ if(!history.some((entry:{data:string})=>entry.data===previous)){
+ localStorage.setItem(historyKey,JSON.stringify([...history,{at:Date.now(),data:previous}]));
+ }
+ }
+ localStorage.setItem(key,serialized);
+ };
  const applyRemote=(next:Store)=>{current.current=next;setStore(previous=>{const combined=merge(local,previous,next) as Store;current.current=combined;return combined})};
+ if(base.current&&(!remote||remote.revision<base.current.revision||(remote.revision===base.current.revision&&!same(remote.data,base.current.data)))){
+ blocked.current=true;setStatus('Облачная версия устарела или отсутствует — синхронизация остановлена, локальные данные не изменены');return;
+ }
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');if(!result?.[0]?.data)throw Error('Сервер не подтвердил сохранение');remember(result[0])}
- else if(!base.current){if(!same(local,remote.data)){if(firstLogin.current||localStorage.getItem('itgirl-cloud-connected-'+id)){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
+ else if(!base.current){if(!same(local,remote.data)){if(!same(local,remote.data)){firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
  else if(!same(remote.data,base.current.data)&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
  backup('itgirl-cloud-backup',local);
  backup('itgirl-cloud-remote-backup',remote.data);
@@ -83,7 +98,7 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  else if(remote.revision!==base.current.revision||!same(remote.data,base.current.data)){if(!same(local,remote.data)){backup('itgirl-cloud-backup',local);applyRemote(remote.data)}remember(remote)}
  else if(!same(local,remote.data)){setStatus('Синхронизация: отправка данных…');const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');if(!result?.[0]?.data){pending.current=true;setStatus('Повторная синхронизация…');return}remember(result[0])}
  if(base.current){firstLogin.current=false;try{localStorage.setItem('itgirl-cloud-connected-'+id,'1');localStorage.setItem(marker,JSON.stringify(base.current))}catch{}}failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else if(base.current)setStatus('Синхронизировано');else setStatus('Сервер не подтвердил синхронизацию');
- }catch(e){failures.current++;const message=e instanceof Error?e.message:String(e);const expired=/invalid refresh token|refresh token.*(?:already used|not found|expired)/i.test(message);pending.current=!expired;if(expired){try{localStorage.setItem('itgirl-cloud-backup',JSON.stringify(current.current))}catch{}setStatus('Сессия истекла — войди снова. Локальные изменения сохранены.')}else setStatus('Не синхронизировано: '+message)}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
+ }catch(e){failures.current++;const message=e instanceof Error?e.message:String(e);const expired=/invalid refresh token|refresh token.*(?:already used|not found|expired)/i.test(message);pending.current=!expired;if(expired){try{const key='itgirl-cloud-auth-backup-'+id;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(current.current))}catch{}setStatus('Сессия истекла — войди снова. Локальные изменения сохранены.')}else setStatus('Не синхронизировано: '+message)}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
  useEffect(()=>{if(!session)return;const tick=()=>{if(document.visibilityState!=='hidden')void sync()};const timer=window.setInterval(()=>{if(!running.current&&!failures.current&&document.visibilityState!=='hidden')void sync()},15000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearTimeout(retryTimer.current);window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
  useEffect(()=>{
