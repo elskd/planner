@@ -32,11 +32,15 @@ function Badge({c}:{c:Challenge}){const st=status(c);return <span className={'ch
 function Panel({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
  useEffect(()=>{const back=(e:Event)=>{e.preventDefault();close()};const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();close()}};window.addEventListener('planner:back',back);window.addEventListener('keydown',esc);return()=>{window.removeEventListener('planner:back',back);window.removeEventListener('keydown',esc)}},[close]);
  const overlay=useRef<HTMLDivElement>(null);
- useEffect(()=>{const root=document.documentElement,body=document.body;const scroll=window.scrollY,oldRoot=root.style.overflow,oldBody=body.style.overflow;root.style.overflow='hidden';body.style.overflow='hidden';const view=window.visualViewport;
+ const [wide,setWide]=useState(()=>window.innerWidth>1000);
+ useEffect(()=>{const q=window.matchMedia('(min-width:1001px)');const sync=()=>setWide(q.matches);q.addEventListener('change',sync);return()=>q.removeEventListener('change',sync)},[]);
+ const host=wide?document.querySelector('.split-workspace .detail-placeholder'):null;
+ useEffect(()=>{if(host)return;const root=document.documentElement,body=document.body;const scroll=window.scrollY,oldRoot=root.style.overflow,oldBody=body.style.overflow;root.style.overflow='hidden';body.style.overflow='hidden';const view=window.visualViewport;
   const resize=()=>{const el=overlay.current;if(!el)return;if(window.innerWidth<=760&&view){el.style.setProperty('--ch-viewport-height',view.height+'px');el.style.setProperty('--ch-viewport-top',view.offsetTop+'px')}else{el.style.removeProperty('--ch-viewport-height');el.style.removeProperty('--ch-viewport-top')}};
   resize();view?.addEventListener('resize',resize);view?.addEventListener('scroll',resize);window.addEventListener('resize',resize);
   return()=>{view?.removeEventListener('resize',resize);view?.removeEventListener('scroll',resize);window.removeEventListener('resize',resize);root.style.overflow=oldRoot;body.style.overflow=oldBody;window.scrollTo(0,scroll)};
- },[]);
+ },[host]);
+ if(host)return createPortal(<div className="ch-docked"><style>{`.detail-placeholder:has(>.ch-docked)>.ig-dashboard{display:none!important}.ch-docked{height:100%;min-height:0;min-width:0;width:100%;box-sizing:border-box}.ch-docked>.ch-panel{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;border:1px solid var(--border);border-radius:12px;box-shadow:none!important;overflow:hidden;background:var(--card);box-sizing:border-box}`}</style><aside aria-label={title} className="ch-panel"><header className="ch-panel-head"><h2>{title}</h2><button className="ch-icon" aria-label="Закрыть" onClick={close}><X size={20}/></button></header>{children}</aside></div>,host);
  return createPortal(<div ref={overlay} className="ch-overlay" onClick={close}><aside role="dialog" aria-modal="true" aria-label={title} className="ch-panel" onClick={e=>e.stopPropagation()}><header className="ch-panel-head"><h2>{title}</h2><button className="ch-icon" aria-label="Закрыть" onClick={close}><X size={20}/></button></header>{children}</aside></div>,document.body)
 }
 function ChallengeCard({c,store,view,open}:{c:Challenge;store:Store;view:string;open:()=>void}){const m=metrics(c,store),next=c.steps.find(x=>!x.done&&(!x.target||(x.value||0)<x.target));return <button className={'ch-card ch-card-'+view} onClick={open}>
