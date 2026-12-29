@@ -74,7 +74,7 @@ async function localRecovery(userId:string):Promise<RecoverySnapshot[]>{
   try{await new Promise<void>((resolve,reject)=>{
    const tx=db.transaction('snapshots','readonly');const req=tx.objectStore('snapshots').index('byOwner').openCursor(IDBKeyRange.only(userId),'prev');
    tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);
-   req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const row=cursor.value as RecoveryEntry;add('local-'+row.sequence,recoveryLabel(row.source),row.at,row.data);cursor.continue()};
+   req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const row=cursor.value as RecoveryEntry;if(validStore(row.data))copies.push({id:'local-'+row.sequence,label:recoveryLabel(row.source),at:row.at});cursor.continue()};
   })}finally{db.close()}
  }catch{/* Legacy copies remain available when IndexedDB is unavailable. */}
  return copies;
@@ -237,7 +237,17 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  }
  async function readRecovery(copy:RecoverySnapshot):Promise<Store>{
   if(copy.data&&validStore(copy.data))return copy.data;
-  const active=readSession();if(!active||active.user.id!==auth.current?.user.id||!copy.id.startsWith('remote-'))throw Error('Копия недоступна');
+  const active=readSession();if(!active||active.user.id!==auth.current?.user.id)throw Error('Копия недоступна');
+  if(copy.id.startsWith('local-')){
+   const sequence=Number(copy.id.slice(6));if(!Number.isSafeInteger(sequence)||sequence<1)throw Error('Копия недоступна');
+   const db=await recoveryDb();
+   try{
+    const row=await new Promise<RecoveryEntry|undefined>((resolve,reject)=>{const req=db.transaction('snapshots','readonly').objectStore('snapshots').get(sequence);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+    if(row?.userId!==active.user.id||!validStore(row.data))throw Error('Копия не найдена или повреждена');
+    return row.data;
+   }finally{db.close()}
+  }
+  if(!copy.id.startsWith('remote-'))throw Error('Копия недоступна');
   const rows=await request('/rest/v1/planner_state_history?select=data&id=eq.'+encodeURIComponent(copy.id.slice(7)),'GET',undefined,active.access_token);
   if(!Array.isArray(rows)||!validStore(rows[0]?.data))throw Error('Копия не найдена или повреждена');
   return rows[0].data;
