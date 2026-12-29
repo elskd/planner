@@ -603,3 +603,9 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
 
 /* Space separate task shells, not the nested rows. */
 @media(max-width:760px){html:root body .task-workspace .task-swipe-shell{margin-bottom:10px!important}}
+
+/* Shared summary metric geometry: Today and Planner > Tasks. The compact cards omit the supplementary content, not the design system. */
+:root{--ui-stat-padding:16px;--ui-stat-grid-gap:10px;--ui-stat-gap:8px;--ui-stat-radius:var(--ui-card-radius);--ui-stat-border:1px solid color-mix(in srgb,var(--border) 70%,transparent);--ui-stat-label-size:12px;--ui-stat-icon-size:15px;--ui-stat-number-size:30px;--ui-stat-font:var(--heading);--ui-stat-weight:500;--ui-stat-tracking:-.04em}
+:root[data-appearance="editorial"]{--ui-stat-radius:15px;--ui-stat-border:0;--ui-stat-font:var(--trial-heading);--ui-stat-number-size:36px;--ui-stat-weight:400}
+:root[data-appearance="digital"]{--ui-stat-radius:7px;--ui-stat-border:1px solid var(--border);--ui-stat-weight:600;--ui-stat-tracking:-.05em}
+@media(max-width:760px){:root,:root[data-appearance="editorial"],:root[data-appearance="digital"]{--ui-stat-padding:10px;--ui-stat-number-size:23px}}
