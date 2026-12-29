@@ -64,6 +64,14 @@ const recoveryLabel=(key:string)=>key.includes('auth-backup')?'До сбоя в�
 async function localRecovery(userId:string):Promise<RecoverySnapshot[]>{
  const copies:RecoverySnapshot[]=[];
  const add=(id:string,label:string,at:number|null,data:unknown)=>{if(validStore(data))copies.push({id,label,at,data})};
+ // A partially damaged cache can still contain recoverable individual records.
+ try{
+  const damaged=JSON.parse(localStorage.getItem('itgirl-foundation-corrupt-cache')||'null');
+  if(damaged&&typeof damaged==='object'&&!Array.isArray(damaged)){
+   const clean=(rows:unknown)=>Array.isArray(rows)?[...new Map(rows.filter(r=>r&&typeof r.id==='string'&&r.id).map(r=>[r.id,r])).values()]:[];
+   add('corrupt-cache','Доступные записи из повреждённой копии',null,{...damaged,tasks:clean(damaged.tasks),habits:clean(damaged.habits),folders:clean(damaged.folders),lists:clean(damaged.lists)});
+  }
+ }catch{}
  // Preserve all legacy snapshots; no migration deletes or overwrites their contents.
  for(const key of ['itgirl-cloud-backup','itgirl-cloud-remote-backup','itgirl-cloud-outgoing-backup','itgirl-cloud-auth-backup-'+userId,'itgirl-cloud-restore-backup']){
   try{add(key,recoveryLabel(key),null,JSON.parse(localStorage.getItem(key)||'null'))}catch{}
