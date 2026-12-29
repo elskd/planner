@@ -20,9 +20,10 @@ async function request(path:string,method='GET',body?:unknown,token?:string,pref
  xhr.send(body===undefined?null:JSON.stringify(body));
  });
 }
+export type RecoverySnapshot={id:string;label:string;at:number|null;revision?:number;data?:Store};
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
 const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
-function saveRecovery(key:string,id:string,value:Store){
+function saveLegacyRecovery(key:string,id:string,value:Store){
  const serialized=JSON.stringify(value);
  const previous=localStorage.getItem(key);
  if(previous===serialized)return;
@@ -36,6 +37,64 @@ function saveRecovery(key:string,id:string,value:Store){
  }
  }
  try{localStorage.setItem(key,serialized)}catch{throw Error('Не удалось сохранить резервную копию — синхронизация остановлена')}
+}
+type RecoveryEntry={sequence?:number;userId:string;source:string;at:number;data:Store};
+function recoveryDb():Promise<IDBDatabase>{
+ return new Promise((resolve,reject)=>{
+  if(typeof indexedDB==='undefined'){reject(Error('IndexedDB unavailable'));return}
+  const req=indexedDB.open('itgirl-recovery-v1',1);
+  req.onupgradeneeded=()=>{const records=req.result.createObjectStore('snapshots',{keyPath:'sequence',autoIncrement:true});records.createIndex('byOwner','userId');records.createIndex('bySource',['userId','source'])};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Recovery storage blocked'));
+ });
+}
+async function archiveRecovery(source:string,userId:string,data:Store){
+ const db=await recoveryDb();
+ try{await new Promise<void>((resolve,reject)=>{
+  const tx=db.transaction('snapshots','readwrite');const records=tx.objectStore('snapshots');
+  tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error('Recovery transaction aborted'));tx.onerror=()=>reject(tx.error);
+  const cursor=records.index('bySource').openCursor(IDBKeyRange.only([userId,source]),'prev');
+  cursor.onsuccess=()=>{const previous=cursor.result?.value as RecoveryEntry|undefined;if(!previous||!same(previous.data,data))records.add({userId,source,at:Date.now(),data})};
+ })}finally{db.close()}
+}
+async function saveRecovery(key:string,id:string,value:Store){
+ if(!validStore(value))throw Error('Некорректные данные резервной копии');
+ try{await archiveRecovery(key,id,value)}catch{saveLegacyRecovery(key,id,value)}
+}
+const recoveryLabel=(key:string)=>key.includes('auth-backup')?'До сбоя входа':key.includes('remote')?'Облачная копия':key.includes('outgoing')?'Перед отправкой':key.includes('restore')?'Перед восстановлением':'Локальная копия';
+async function localRecovery(userId:string):Promise<RecoverySnapshot[]>{
+ const copies:RecoverySnapshot[]=[];
+ const add=(id:string,label:string,at:number|null,data:unknown)=>{if(validStore(data))copies.push({id,label,at,data})};
+ // Preserve all legacy snapshots; no migration deletes or overwrites their contents.
+ for(const key of ['itgirl-cloud-backup','itgirl-cloud-remote-backup','itgirl-cloud-outgoing-backup','itgirl-cloud-auth-backup-'+userId,'itgirl-cloud-restore-backup']){
+  try{add(key,recoveryLabel(key),null,JSON.parse(localStorage.getItem(key)||'null'))}catch{}
+  try{const rows=JSON.parse(localStorage.getItem(key+'-history-'+userId)||'[]');if(Array.isArray(rows))rows.forEach((row,i)=>{try{add(key+'-'+i,recoveryLabel(key),Number.isFinite(row.at)?row.at:null,JSON.parse(row.data))}catch{}})}catch{}
+ }
+ try{
+  const db=await recoveryDb();
+  try{await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction('snapshots','readonly');const req=tx.objectStore('snapshots').index('byOwner').openCursor(IDBKeyRange.only(userId),'prev');
+   tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);
+   req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const row=cursor.value as RecoveryEntry;if(validStore(row.data))copies.push({id:'local-'+row.sequence,label:recoveryLabel(row.source),at:row.at});cursor.continue()};
+  })}finally{db.close()}
+ }catch{/* Legacy copies remain available when IndexedDB is unavailable. */}
+ return copies;
+}
+function restoreMissingRecords(current:Store,source:Store,taskIds:string[],habitIds:string[]):Store{
+ const taskSet=new Set(taskIds),habitSet=new Set(habitIds),existingTasks=new Set(current.tasks.map(t=>t.id)),existingHabits=new Set(current.habits.map(h=>h.id));
+ const tasks=source.tasks.filter(t=>taskSet.has(t.id)&&!existingTasks.has(t.id)&&typeof t.title==='string'&&typeof t.date==='string'&&typeof t.completed==='boolean'&&typeof t.createdAt==='number');
+ const habits=source.habits.filter(h=>habitSet.has(h.id)&&!existingHabits.has(h.id)&&typeof h.title==='string'&&typeof h.target==='number'&&h.logs&&typeof h.logs==='object'&&typeof h.createdAt==='number');
+ if(!tasks.length&&!habits.length)return current;
+ const folders=[...current.folders],lists=[...current.lists];
+ for(const task of tasks){
+  const list=source.lists.find(l=>l.id===task.listId);
+  if(list&&!lists.some(l=>l.id===list.id))lists.push(list);
+  for(const id of [task.folderId, list?.folderId]){
+   const folder=source.folders.find(f=>f.id===id);
+   if(folder&&!folders.some(f=>f.id===id))folders.push(folder);
+  }
+ }
+ const restoredIds=new Set(tasks.map(t=>t.id));
+ return {...current,tasks:[...current.tasks,...tasks],habits:[...current.habits,...habits],folders,lists,trash:(current.trash||[]).filter(t=>!restoredIds.has(t.id))};
 }
 function validStore(value:unknown):value is Store{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
@@ -100,29 +159,33 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=validStore(saved?.data)&&Number.isSafeInteger(saved.revision)&&saved.revision>0?saved:null}catch{}}
  const remember=(row:Row)=>{try{localStorage.setItem(marker,JSON.stringify(row));localStorage.setItem('itgirl-cloud-connected-'+id,'1')}catch{throw Error('Не удалось сохранить контрольную версию синхронизации')}base.current=row;};
  const backup=(key:string,value:Store)=>saveRecovery(key,id,value);
+ const changedWhileBackingUp=()=>{if(auth.current?.user.id!==id)return true;if(!same(current.current,local)){pending.current=true;return true}return false};
  const applyRemote=(next:Store)=>{if(!validStore(next))throw Error('Объединённые данные не прошли проверку');try{localStorage.setItem('itgirl-foundation-v1',JSON.stringify(next))}catch{throw Error('Не удалось сохранить объединённые данные на устройстве')}current.current=next;setStore(previous=>{const combined=merge(local,previous,next) as Store;current.current=combined;return combined})};
  if(base.current&&(!remote||remote.revision<base.current.revision||(remote.revision===base.current.revision&&!same(remote.data,base.current.data)))){
  blocked.current=true;setStatus('Облачная версия устарела или отсутствует — синхронизация остановлена, локальные данные не изменены');return;
  }
  if(!remote&&localStorage.getItem('itgirl-cloud-connected-'+id)){blocked.current=true;setStatus('Облачная копия отсутствует — данные сохранены на устройстве');return;}
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');if(!result?.[0]?.data||result[0].revision!==1||!same(result[0].data,local))throw Error('Сервер не подтвердил сохранение');remember(result[0])}
- else if(!base.current){if(!same(local,remote.data)){backup('itgirl-cloud-backup',local);backup('itgirl-cloud-remote-backup',remote.data);firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}remember(remote)}
+ else if(!base.current){if(!same(local,remote.data)){await backup('itgirl-cloud-backup',local);await backup('itgirl-cloud-remote-backup',remote.data);if(changedWhileBackingUp())return;firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}remember(remote)}
  else {
  const direction=syncDirection(base.current.data,local,remote.data);
  if(direction==='merge'){
  const merged=merge(base.current.data,local,remote.data) as Store;
- backup('itgirl-cloud-backup',local);
- backup('itgirl-cloud-remote-backup',remote.data);
+ await backup('itgirl-cloud-backup',local);
+ await backup('itgirl-cloud-remote-backup',remote.data);
+ if(changedWhileBackingUp())return;
  applyRemote(merged);
  remember(remote);
  pending.current=true;setStatus('Синхронизация…');return;
  }else if(direction==='pull'){
- backup('itgirl-cloud-backup',local);
+ await backup('itgirl-cloud-backup',local);
+ if(changedWhileBackingUp())return;
  applyRemote(remote.data);
  remember(remote);
  }else if(direction==='push'){
- backup('itgirl-cloud-outgoing-backup',local);
- backup('itgirl-cloud-remote-backup',remote.data);
+ await backup('itgirl-cloud-outgoing-backup',local);
+ await backup('itgirl-cloud-remote-backup',remote.data);
+ if(changedWhileBackingUp())return;
  setStatus('Синхронизация: отправка данных…');
  const result:Row[]=await request(path+'&revision=eq.'+remote.revision,'PATCH',{data:local,revision:remote.revision+1},s.access_token,'return=representation');
  if(Array.isArray(result)&&result.length===0){pending.current=true;setStatus('Повторная синхронизация…');return}
@@ -131,7 +194,7 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  }else remember(remote);
  }
  if(base.current)firstLogin.current=false;failures.current=0;if(base.current&&!same(current.current,base.current.data)){pending.current=true;setStatus('Есть изменения для отправки')}else if(base.current)setStatus('Синхронизировано');else setStatus('Сервер не подтвердил синхронизацию');
- }catch(e){failures.current++;const message=e instanceof Error?e.message:String(e);const storageFailure=/резервной копии|история резервных копий/.test(message);if(storageFailure)blocked.current=true;const expired=/invalid refresh token|refresh token.*(?:already used|not found|expired)/i.test(message);pending.current=!expired&&!storageFailure;if(expired){blocked.current=true;try{saveRecovery('itgirl-cloud-auth-backup-'+id,id,current.current)}catch{setStatus('Сессия истекла — не удалось сохранить резервную копию. Синхронизация остановлена.');return}setStatus('Сессия истекла — войди снова. Локальные изменения сохранены.')}else setStatus('Не синхронизировано: '+message)}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
+ }catch(e){failures.current++;const message=e instanceof Error?e.message:String(e);const storageFailure=/резервной копии|история резервных копий/.test(message);if(storageFailure)blocked.current=true;const expired=/invalid refresh token|refresh token.*(?:already used|not found|expired)/i.test(message);pending.current=!expired&&!storageFailure;if(expired){blocked.current=true;try{await saveRecovery('itgirl-cloud-auth-backup-'+id,id,current.current)}catch{setStatus('Сессия истекла — не удалось сохранить резервную копию. Синхронизация остановлена.');return}setStatus('Сессия истекла — войди снова. Локальные изменения сохранены.')}else setStatus('Не синхронизировано: '+message)}finally{running.current=false;if(pending.current){pending.current=false;retryTimer.current=window.setTimeout(()=>void sync(),failures.current?Math.min(60000,15000*failures.current):800)}}}
  useEffect(()=>{if(!session)return;const tick=()=>{if(document.visibilityState!=='hidden')void sync()};const timer=window.setInterval(()=>{if(!running.current&&!failures.current&&document.visibilityState!=='hidden')void sync()},15000);window.addEventListener('focus',tick);window.addEventListener('online',tick);window.addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick);tick();return()=>{window.clearTimeout(retryTimer.current);window.clearInterval(timer);window.removeEventListener('focus',tick);window.removeEventListener('online',tick);window.removeEventListener('pageshow',tick);document.removeEventListener('visibilitychange',tick)}},[session?.user.id]);
  useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>void sync(),800);return()=>window.clearTimeout(timer)},[store,session?.user.id]);
  useEffect(()=>{
@@ -149,8 +212,61 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  connect();document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);
  return()=>{disposed=true;window.clearTimeout(retry);window.clearInterval(heartbeat);ws?.close();document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume)};
  },[session?.user.id]);
- function resolve(useRemote:boolean){if(!conflict||!auth.current)return;try{saveRecovery('itgirl-cloud-backup',auth.current.user.id,current.current);saveRecovery('itgirl-cloud-remote-backup',auth.current.user.id,conflict.data);base.current=conflict;firstLogin.current=false;localStorage.setItem('itgirl-cloud-connected-'+auth.current.user.id,'1');localStorage.setItem('itgirl-cloud-base-'+auth.current.user.id,JSON.stringify(conflict));if(useRemote){current.current=conflict.data;setStore(conflict.data)}setConflict(null);blocked.current=false;setStatus('Подключение…');if(!useRemote)void sync()}catch{setStatus('Не удалось сохранить резервную копию')}}
+ async function resolve(useRemote:boolean){
+ if(!conflict||!auth.current||running.current)return;
+ const id=auth.current.user.id,local=current.current;
+ running.current=true;
+ try{
+  await saveRecovery('itgirl-cloud-backup',id,local);await saveRecovery('itgirl-cloud-remote-backup',id,conflict.data);
+  if(auth.current?.user.id!==id||!same(current.current,local)){setStatus('Данные изменились — повтори выбор');return}
+  if(useRemote)localStorage.setItem('itgirl-foundation-v1',JSON.stringify(conflict.data));
+  localStorage.setItem('itgirl-cloud-connected-'+id,'1');localStorage.setItem('itgirl-cloud-base-'+id,JSON.stringify(conflict));base.current=conflict;firstLogin.current=false;
+  if(useRemote){current.current=conflict.data;setStore(conflict.data)}
+  setConflict(null);blocked.current=false;setStatus('Подключение…');
+ }catch{setStatus('Не удалось сохранить резервную копию')}finally{running.current=false;if(!blocked.current)void sync()}
+ }
+ async function listRecovery(offset=0){
+  const active=readSession();if(!active||active.user.id!==auth.current?.user.id)throw Error('Войди в аккаунт');
+  const local=offset===0?await localRecovery(active.user.id):[];
+  try{
+   const rows=await request('/rest/v1/planner_state_history?select=id,revision,captured_at&order=captured_at.desc,id.desc&limit=50&offset='+offset,'GET',undefined,active.access_token);
+   if(!Array.isArray(rows))throw Error('Некорректный ответ истории');
+   const remote:RecoverySnapshot[]=rows.map(row=>({id:'remote-'+row.id,label:'История на сервере',at:Date.parse(row.captured_at),revision:row.revision}));
+   return {copies:[...local,...remote],more:rows.length===50,warning:''};
+  }catch{return {copies:local,more:false,warning:'Облачная история временно недоступна. Локальные копии показаны.'}}
+ }
+ async function readRecovery(copy:RecoverySnapshot):Promise<Store>{
+  if(copy.data&&validStore(copy.data))return copy.data;
+  const active=readSession();if(!active||active.user.id!==auth.current?.user.id)throw Error('Копия недоступна');
+  if(copy.id.startsWith('local-')){
+   const sequence=Number(copy.id.slice(6));if(!Number.isSafeInteger(sequence)||sequence<1)throw Error('Копия недоступна');
+   const db=await recoveryDb();
+   try{
+    const row=await new Promise<RecoveryEntry|undefined>((resolve,reject)=>{const req=db.transaction('snapshots','readonly').objectStore('snapshots').get(sequence);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+    if(row?.userId!==active.user.id||!validStore(row.data))throw Error('Копия не найдена или повреждена');
+    return row.data;
+   }finally{db.close()}
+  }
+  if(!copy.id.startsWith('remote-'))throw Error('Копия недоступна');
+  const rows=await request('/rest/v1/planner_state_history?select=data&id=eq.'+encodeURIComponent(copy.id.slice(7)),'GET',undefined,active.access_token);
+  if(!Array.isArray(rows)||!validStore(rows[0]?.data))throw Error('Копия не найдена или повреждена');
+  return rows[0].data;
+ }
+ async function restoreRecovery(source:Store,taskIds:string[],habitIds:string[]){
+  if(!auth.current||running.current)throw Error('Дождись завершения синхронизации и повтори');
+  if(!validStore(source))throw Error('Копия повреждена');
+  const id=auth.current.user.id,local=current.current;
+  const next=restoreMissingRecords(local,source,taskIds,habitIds);
+  if(next===local)return 0;
+  running.current=true;
+  try{
+   await saveRecovery('itgirl-cloud-restore-backup',id,local);
+   if(auth.current?.user.id!==id||!same(local,current.current))throw Error('Данные изменились. Повтори восстановление.');
+   localStorage.setItem('itgirl-foundation-v1',JSON.stringify(next));current.current=next;setStore(next);
+   return next.tasks.length-local.tasks.length+next.habits.length-local.habits.length;
+  }finally{running.current=false;if(!blocked.current)void sync()}
+ }
  async function logout(){if(running.current){setStatus('Дождись завершения синхронизации');return}const s=auth.current;auth.current=null;localStorage.removeItem(SESSION);base.current=null;blocked.current=false;setConflict(null);setSession(null);setStatus('');if(s)try{await request('/auth/v1/logout?scope=local','POST',undefined,s.access_token)}catch{}}
- return {session,status,busy,conflict,login,logout,resolve,sync};
+ return {session,status,busy,conflict,login,logout,resolve,sync,listRecovery,readRecovery,restoreRecovery};
 }
 

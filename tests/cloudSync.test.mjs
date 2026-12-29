@@ -61,3 +61,12 @@ await (async()=>{
  });
  console.log('Three mocked sync hook integration scenarios passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+vm.runInNewContext(code+`
+const base={tasks:[{id:'current',title:'Current'}],habits:[{id:'h',title:'Keep'}],folders:[],lists:[],trash:[{id:'missing'}]};
+const source={tasks:[{id:'current',title:'Old'}, {id:'missing',title:'Recover',date:'2026-12-29',completed:false,createdAt:1,folderId:'f',listId:'l'},{id:'unselected',title:'Do not recover',date:'',completed:false,createdAt:2}],habits:[{id:'h',title:'Old'},{id:'newh',title:'Recover habit',target:1,logs:{day:1},createdAt:2}],folders:[{id:'f',name:'Folder'}],lists:[{id:'l',folderId:'f',name:'List'}]};
+const result=restoreMissingRecords(base,source,['current','missing'],['h','newh']);
+if(result.tasks.length!==2||result.tasks[0].title!=='Current'||result.tasks[1].id!=='missing'||result.habits.length!==2||result.habits[0].title!=='Keep'||result.habits[1].logs.day!==1||result.trash.length!==0||result.folders.length!==1||result.lists.length!==1)throw Error('selective restore failed');
+if(restoreMissingRecords(base,source,['current'],['h'])!==base)throw Error('existing records must not change');
+`,{});
+console.log('Selective recovery scenarios passed');
