@@ -98,9 +98,24 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}).filter(([engine
  await page.getByText('Синтетический ответ для проверки интерфейса.').waitFor();
  }
  if(route==='#challenges'){
+ if(width<=760)assert.ok(await page.evaluate(()=>{const header=document.querySelector('.workspace>.topline').getBoundingClientRect(),heading=document.querySelector('.workspace main>.page-heading h1').getBoundingClientRect();return heading.top>=header.bottom-1}),'Challenge heading overlaps header');
  await page.getByRole('button',{name:'Челлендж',exact:true}).click();
  await page.getByPlaceholder('Накопить 250 000 ₽ за месяц').fill('Накопить 250 000 ₽ за месяц');
- for(let i=0;i<3;i++)await page.getByRole('button',{name:'Далее',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Новый челлендж'});
+ const bounds=await dialog.locator('.ch-two .ch-date-field').evaluateAll(nodes=>nodes.map(n=>{const box=n.getBoundingClientRect(),label=n.parentElement.getBoundingClientRect(),input=n.querySelector('input').getBoundingClientRect();return {left:box.left,right:box.right,labelLeft:label.left,labelRight:label.right,inputRight:input.right}}));
+ assert.equal(bounds.length,2);
+ assert.ok(bounds.every(b=>b.left>=b.labelLeft-1&&b.right<=b.labelRight+1&&b.inputRight<=b.right+1),'date field overflow '+JSON.stringify(bounds));
+ assert.ok(bounds[0].right<bounds[1].left,'date fields overlap');
+ await dialog.getByLabel('Категория',{exact:true}).fill('Финансы');
+ await dialog.getByRole('button',{name:'Далее',exact:true}).click();
+ const target=dialog.getByLabel('Цель',{exact:true});
+ await target.fill('');
+ assert.equal(await target.inputValue(),'','numeric input cannot be cleared');
+ await target.pressSequentially('0120000');
+ assert.equal(await target.inputValue(),'120000','leading zero remains');
+ await target.fill('250000');
+ await dialog.getByRole('button',{name:'Далее',exact:true}).click();
+ await dialog.getByRole('button',{name:'Далее',exact:true}).click();
  await page.getByRole('dialog',{name:'Новый челлендж'}).getByRole('button',{name:'Создать челлендж',exact:true}).click();
  await page.getByRole('button',{name:'Записать прогресс',exact:true}).click();
  await page.getByLabel('Значение',{exact:true}).fill('85000');
