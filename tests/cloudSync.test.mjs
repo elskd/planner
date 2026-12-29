@@ -70,3 +70,17 @@ if(result.tasks.length!==2||result.tasks[0].title!=='Current'||result.tasks[1].i
 if(restoreMissingRecords(base,source,['current'],['h'])!==base)throw Error('existing records must not change');
 `,{});
 console.log('Selective recovery scenarios passed');
+
+// A corrupt cache or an absent cache with a known base must not synthesize deletions.
+const modelCode=ts.transpileModule(readFileSync(new URL('../src/model.ts',import.meta.url),'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+for(const raw of [null,'{invalid',JSON.stringify({tasks:null,habits:[],folders:[],lists:[]})]){
+ const storage=new Map([['itgirl-cloud-session',JSON.stringify({user:{id:'fixture'}})],['itgirl-cloud-base-fixture',JSON.stringify({revision:7,data:original})]]);
+ if(raw!==null)storage.set('itgirl-foundation-v1',raw);
+ const exports={};
+ vm.runInNewContext(modelCode,{exports,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
+ const restored=exports.load();
+ assert.equal(restored.tasks[0].id,'old');
+ assert.equal(restored.habits.length,1);
+ if(raw!==null)assert.equal(storage.get('itgirl-foundation-corrupt-cache'),raw);
+}
+console.log('Three cache corruption recovery scenarios passed');

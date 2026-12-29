@@ -15,7 +15,45 @@ export type Routine={trackingStart?:string;id:string;title:string;listId?:string
 export type TrashedTask=Task & {deletedAt:number};
 export type Store={habitCategoryEmojis?:Record<string,string>;challenges?:import('./challengeModel').Challenge[];challengeLegacyIds?:string[];trash?:TrashedTask[];routines?:Routine[];priorityColors?:Partial<Record<'MIT'|'High'|'Buffer'|'Urgent',{bg:string;fg:string}>>;goalCategories?:GoalCategory[];mainGoalId?:string;goalLinks?:GoalLink[];goalAttendance?:GoalAttendance[];regularActions?:RegularAction[];plans?:PeriodPlan[];tagNames?:string[];homePage?:string;mobileTabs?:string[];character?:Character;notes?:Note[];noteFolders?:NoteFolder[];goals?:Goal[];tasks:Task[];habits:Habit[];folders:Folder[];lists:TaskList[];theme:Mode;accent:string;size:'normal'|'large';density:'normal'|'compact'};
 export const INITIAL:Store={tasks:[],trash:[],habits:[],folders:[],lists:[],theme:'light',accent:'#F4CEDD',size:'normal',density:'normal'};
-export function load():Store{try{const raw=localStorage.getItem('itgirl-foundation-v1');if(raw){const o=JSON.parse(raw) as Partial<Store>;return {...INITIAL,...o,tasks:Array.isArray(o.tasks)?o.tasks:[],trash:Array.isArray(o.trash)?o.trash:[],habits:Array.isArray(o.habits)?o.habits:[],folders:Array.isArray(o.folders)?o.folders:[],lists:Array.isArray(o.lists)?o.lists:[]}}}catch{}return INITIAL}
+// A damaged or missing cache must not become a deletion of all cloud records.
+function validCollection(value:unknown):boolean{
+ if(!Array.isArray(value))return false;
+ const ids=new Set<string>();
+ return value.every(row=>{if(!row||typeof row.id!=='string'||!row.id||ids.has(row.id))return false;ids.add(row.id);return true});
+}
+function confirmedLocalBase():Partial<Store>|null{
+ try{
+  const session=JSON.parse(localStorage.getItem('itgirl-cloud-session')||'null');
+  if(typeof session?.user?.id!=='string'||!session.user.id)return null;
+  const row=JSON.parse(localStorage.getItem('itgirl-cloud-base-'+session.user.id)||'null');
+  if(!Number.isSafeInteger(row?.revision)||row.revision<1)return null;
+  const data=row.data;
+  if(!data||!['tasks','habits','folders','lists'].every(k=>validCollection(data[k])))return null;
+  return data;
+ }catch{return null}
+}
+export function load():Store{
+ const base=confirmedLocalBase();
+ let raw:string|null=null;
+ try{
+  raw=localStorage.getItem('itgirl-foundation-v1');
+  if(raw){
+   const o=JSON.parse(raw) as Partial<Store>;
+   if(o&&typeof o==='object'&&!Array.isArray(o)){
+    const damaged=!['tasks','habits','folders','lists'].every(k=>validCollection(o[k as keyof Store]));
+    if(damaged&&base){try{if(!localStorage.getItem('itgirl-foundation-corrupt-cache'))localStorage.setItem('itgirl-foundation-corrupt-cache',raw)}catch{}return {...INITIAL,...base}}
+    return {...INITIAL,...(damaged?base:null),...o,
+     tasks:validCollection(o.tasks)?o.tasks!:base?.tasks||[],
+     trash:validCollection(o.trash)?o.trash!:base?.trash||[],
+     habits:validCollection(o.habits)?o.habits!:base?.habits||[],
+     folders:validCollection(o.folders)?o.folders!:base?.folders||[],
+     lists:validCollection(o.lists)?o.lists!:base?.lists||[]};
+   }
+  }
+ }catch{}
+ if(raw!==null){try{if(!localStorage.getItem('itgirl-foundation-corrupt-cache'))localStorage.setItem('itgirl-foundation-corrupt-cache',raw)}catch{}}
+ return base?{...INITIAL,...base}:INITIAL;
+}
 export function localDate(d=new Date()):string{return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 export function asDate(s:string):Date{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 export function monday(d:Date):Date{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
