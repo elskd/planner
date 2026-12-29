@@ -610,3 +610,18 @@ html:root body button.add-link.ui-button-03 svg,html:root body button.today-rout
 :root[data-appearance="editorial"]{--ui-stat-radius:15px;--ui-stat-border:0;--ui-stat-font:var(--trial-heading);--ui-stat-number-size:36px;--ui-stat-weight:400}
 :root[data-appearance="digital"]{--ui-stat-radius:7px;--ui-stat-border:1px solid var(--border);--ui-stat-weight:600;--ui-stat-tracking:-.05em}
 @media(max-width:760px){:root,:root[data-appearance="editorial"],:root[data-appearance="digital"]{--ui-stat-padding:10px;--ui-stat-number-size:23px}}
+
+/* Shared statistics card system — preserve section-specific content. */
+:root{--ui-stat-label-size:14px}
+body .app-shell :is(.editorial-summary,.tw-period-stats,.habit-planning-summary,.routine-summary,.pp-new-summary,.ch-page>.ch-stats){gap:var(--ui-stat-grid-gap)}
+body .app-shell :is(.editorial-summary>.editorial-stat,.tw-period-stats>.tw-stat,.habit-planning-summary>div,.routine-summary>.routine-stat,.pp-new-summary>.pp-focus,.pp-new-summary>.pp-new-progress,.ch-page>.ch-stats>div){background:var(--card);border:var(--ui-stat-border);border-radius:var(--ui-stat-radius);padding:var(--ui-stat-padding);box-sizing:border-box;min-width:0;gap:var(--ui-stat-gap)}
+body .app-shell :is(.editorial-summary .daily-progress-label,.editorial-summary .daily-metric-head small,.tw-period-stats .tw-stat-heading span,.habit-planning-summary>div>small:first-child,.routine-summary .routine-stat>small,.pp-new-summary .pp-summary-label,.ch-page>.ch-stats>div>small){font-family:inherit;font-size:var(--ui-stat-label-size);font-weight:400;line-height:1.4;color:var(--muted)}
+body .app-shell :is(.editorial-summary .daily-progress-number,.editorial-summary .daily-metric-value strong,.tw-period-stats .tw-stat strong,.habit-planning-summary strong,.routine-summary .routine-stat>strong,.pp-new-summary .pp-progress-numbers strong,.ch-page>.ch-stats>div>b){font-family:var(--ui-stat-font);font-size:var(--ui-stat-number-size);font-weight:var(--ui-stat-weight);letter-spacing:var(--ui-stat-tracking);line-height:1.15;font-variant-numeric:tabular-nums;color:var(--text)}
+body .app-shell .editorial-summary .daily-metric-value strong span{color:inherit;font-weight:inherit}
+body .app-shell .pp-new-summary .pp-focus-copy textarea{font-family:inherit;font-size:14px;font-weight:400;line-height:1.4}
+body .app-shell .pp-new-summary .pp-muted{font-size:12px;font-weight:400;color:var(--muted)}
+body .app-shell :is(.routine-summary>.routine-stat,.ch-page>.ch-stats>div){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+body .app-shell .habit-planning-summary>div{display:flex;flex-direction:column;align-items:stretch}
+body .app-shell .habit-planning-bars{margin-top:auto}
+body .app-shell :is(.habit-planning-bars i,.pp-progress-steps>div,.editorial-summary .daily-segments i){border-radius:4px}
+@media(max-width:760px){body .app-shell .editorial-summary .daily-metric-head small{overflow-wrap:anywhere}body .app-shell .editorial-summary .daily-metric{height:auto;min-height:92px}}
