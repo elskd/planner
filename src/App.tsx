@@ -824,7 +824,7 @@ body .app-shell .habit-planning-grid.habit-board-list .habit-row+.habit-row{bord
 .habit-week-board.habit-week-cards{gap:12px}
 .habit-week-board.habit-week-cards>section{padding:12px;border-radius:12px}
 .habit-week-board.habit-week-cards .habit-week-line{grid-template-columns:minmax(0,3fr) repeat(7,minmax(0,1fr));gap:4px;padding:0 4px;box-sizing:border-box}
-.habit-week-board.habit-week-cards .habit-week-heading{height:32px;min-height:32px;padding:0 4px;margin:0;border-bottom:1px solid var(--border)}
+.habit-week-board.habit-week-cards .habit-week-heading{height:32px;min-height:32px;padding:0 4px;margin:0;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent)}.habit-week-board.habit-week-cards .habit-week-line+.habit-week-line{border-top-color:color-mix(in srgb,var(--border) 40%,transparent)}
 .habit-week-board.habit-week-cards .habit-week-heading strong{font-size:14px;font-weight:500}
 .habit-week-board.habit-week-cards .habit-week-heading>span{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:1.2;white-space:nowrap}
 .habit-week-board.habit-week-cards .habit-week-heading small{display:inline;width:auto;height:auto;margin:0;font-size:13px;border-radius:0;color:inherit;background:transparent}
