@@ -23,7 +23,7 @@ export function RecoveryPanel({cloud,store}:{cloud:ReturnType<typeof useCloud>;s
   finally{if(active.current)setBusy(false)}
  }
  const currentTaskIds=new Set(store.tasks.map(t=>t.id)),currentHabitIds=new Set(store.habits.map(h=>h.id));
- const candidates=snapshot?[...snapshot.tasks.filter(t=>!currentTaskIds.has(t.id)).map(t=>({key:'task:'+t.id,id:t.id,title:t.title,detail:t.date?'Задача · '+t.date:'Задача',kind:'task'})),...snapshot.habits.filter(h=>!currentHabitIds.has(h.id)).map(h=>({key:'habit:'+h.id,id:h.id,title:h.title,detail:'Привычка',kind:'habit'}))]:[];
+ const candidates=snapshot?[...snapshot.tasks.filter(t=>typeof t.title==='string'&&!currentTaskIds.has(t.id)).map(t=>({key:'task:'+t.id,id:t.id,title:t.title,detail:t.date?'Задача · '+t.date:'Задача',kind:'task'})),...snapshot.habits.filter(h=>typeof h.title==='string'&&!currentHabitIds.has(h.id)).map(h=>({key:'habit:'+h.id,id:h.id,title:h.title,detail:'Привычка',kind:'habit'}))]:[];
  const visible=candidates.filter(c=>c.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
  const picked=candidates.filter(c=>selected.includes(c.key));
  const date=(copy:RecoverySnapshot)=>copy.at!==null&&Number.isFinite(copy.at)?new Date(copy.at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'}):'Дата не сохранена';
