@@ -9,6 +9,7 @@ async function request(path:string,method='GET',body?:unknown,token?:string,pref
  return new Promise<any>((resolve,reject)=>{
  const xhr=new XMLHttpRequest();
  xhr.open(method,URL+path,true);xhr.timeout=30000;
+ if(method==='GET'){xhr.setRequestHeader('Cache-Control','no-cache, no-store, max-age=0');xhr.setRequestHeader('Pragma','no-cache');}
  xhr.setRequestHeader('apikey',KEY);
  if(body!==undefined)xhr.setRequestHeader('Content-Type','application/json');
  if(token)xhr.setRequestHeader('Authorization','Bearer '+token);
