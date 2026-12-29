@@ -559,6 +559,34 @@ export default function App(){
 
  const taskCount=visibleTasks.length;
  const [selectedTaskIds,setSelectedTaskIds]=useState<string[]>([]);const toggleTaskSelection=(id:string)=>setSelectedTaskIds(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);useEffect(()=>setSelectedTaskIds([]),[page,tab,today]);useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setSelectedTaskIds([])};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
+
+ useEffect(()=>{
+  let start:{x:number;y:number;root:HTMLElement;base:string[]}|null=null,box:HTMLDivElement|null=null,dragged=false,suppress=false;
+  const clear=()=>{box?.remove();box=null;start=null;dragged=false};
+  const down=(e:PointerEvent)=>{
+   if(e.pointerType!=='mouse'||e.button!==0||!(e.target instanceof Element))return;
+   const target=e.target,root=target.closest<HTMLElement>('.task-workspace');
+   if(!root||!root.querySelector('.task-swipe-shell[data-task-id]')||target.closest('[role="dialog"],input,textarea,select,[contenteditable="true"]'))return;
+   const row=target.closest<HTMLElement>('.task-swipe-shell[data-task-id]');
+   if(row&&(e.metaKey||e.ctrlKey)&&row.dataset.taskId){e.preventDefault();e.stopPropagation();suppress=true;setSelectedTaskIds(v=>v.includes(row.dataset.taskId!)?v.filter(id=>id!==row.dataset.taskId):[...v,row.dataset.taskId!]);return}
+   if(row||target.closest('button,a,label,[role="button"],[draggable="true"]'))return;
+   suppress=false;start={x:e.clientX,y:e.clientY,root,base:[]};
+  };
+  const move=(e:PointerEvent)=>{
+   if(!start)return;if(!(e.buttons&1)){clear();return}
+   const x=Math.min(start.x,e.clientX),y=Math.min(start.y,e.clientY),w=Math.abs(e.clientX-start.x),h=Math.abs(e.clientY-start.y);
+   if(!dragged&&Math.max(w,h)<5)return;
+   if(!box){box=document.createElement('div');box.style.cssText='position:fixed;pointer-events:none;z-index:1100;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);box-sizing:border-box';document.body.appendChild(box)}
+   dragged=true;e.preventDefault();Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+   const ids=new Set(start.base);for(const row of start.root.querySelectorAll<HTMLElement>('.task-swipe-shell[data-task-id]')){const r=row.getBoundingClientRect();if(r.width&&r.height&&r.right>=x&&r.left<=x+w&&r.bottom>=y&&r.top<=y+h&&row.dataset.taskId)ids.add(row.dataset.taskId)}
+   setSelectedTaskIds(v=>{const next=[...ids];return v.length===next.length&&v.every((id,j)=>id===next[j])?v:next});
+  };
+  const up=()=>{if(dragged)suppress=true;clear()};
+  const click=(e:MouseEvent)=>{if(suppress){suppress=false;e.preventDefault();e.stopPropagation()}};
+  const key=(e:KeyboardEvent)=>{if(e.key==='Escape')clear()};
+  document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',clear);document.addEventListener('click',click,true);window.addEventListener('blur',clear);window.addEventListener('keydown',key);
+  return()=>{clear();document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',clear);document.removeEventListener('click',click,true);window.removeEventListener('blur',clear);window.removeEventListener('keydown',key)};
+ },[page,tab]);
  const undoStack=useRef<({id:string;completed:boolean;skipped?:boolean;completedAt?:number;generated:Task[]}|{statusBefore:Task[];generated:Task[]}|{deleted:Task[];folders?:Store['folders'];lists?:Store['lists']})[]>([]);
  const [undoNotice,setUndoNotice]=useState(0);const [undoLabel,setUndoLabel]=useState("Статус задачи изменён");const undoTimer=useRef<number>(0);
  const undoTask=()=>{const action=undoStack.current.pop();if(!action)return;if("deleted" in action){setRawStore(s=>restoreTrashTasks({...s,folders:[...s.folders,...(action.folders||[]).filter(f=>!s.folders.some(x=>x.id===f.id))],lists:[...s.lists,...(action.lists||[]).filter(l=>!s.lists.some(x=>x.id===l.id))]},action.deleted.map(t=>t.id)));window.clearTimeout(undoTimer.current);setUndoNotice(0);return}if('statusBefore' in action){const before=new Map(action.statusBefore.map(t=>[t.id,t]));setStore(s=>({...s,tasks:s.tasks.filter(t=>!action.generated.some(g=>g.id===t.id&&JSON.stringify(g)===JSON.stringify(t))).map(t=>{const old=before.get(t.id);return old?{...t,skipped:old.skipped,completed:old.completed,completedAt:old.completedAt}:t})}));window.clearTimeout(undoTimer.current);setUndoNotice(0);return}setStore(s=>({...s,tasks:s.tasks.filter(t=>!action.generated.some(g=>g.id===t.id&&JSON.stringify(g)===JSON.stringify(t))).map(t=>t.id===action.id?{...t,completed:action.completed,skipped:action.skipped,completedAt:action.completedAt}:t)}));setDraft(d=>d.id===action.id?{...d,completed:action.completed,skipped:action.skipped,completedAt:action.completedAt}:d);window.clearTimeout(undoTimer.current);setUndoNotice(0)};
