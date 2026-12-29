@@ -22,6 +22,15 @@ async function request(path:string,method='GET',body?:unknown,token?:string,pref
 }
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
 const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function validStore(value:unknown):value is Store{
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ const obj=value as Record<string,unknown>;
+ return ['tasks','habits','folders','lists'].every(key=>{
+ const rows=obj[key];if(!Array.isArray(rows))return false;
+ const ids=new Set<string>();
+ return rows.every(row=>{if(!row||typeof row.id!=='string'||!row.id||ids.has(row.id))return false;ids.add(row.id);return true});
+ });
+}
 function merge(b:unknown,l:unknown,r:unknown):unknown{
  if(same(l,b))return r;if(same(r,b)||same(l,r))return l;
  // A deletion of an existing record wins over a concurrent edit on either device.
@@ -62,11 +71,11 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  const s=navigator.locks?await navigator.locks.request(SESSION+'-refresh',refresh):await refresh();
  const path='/rest/v1/planner_state?user_id=eq.'+encodeURIComponent(id);
  setStatus('Синхронизация: получение данных…');const markerKey='itgirl-cloud-base-'+id;
- if(!base.current){try{const saved=JSON.parse(localStorage.getItem(markerKey)||'null');if(saved?.data&&Number.isFinite(saved.revision))base.current=saved}catch{}}
+ if(!base.current){try{const saved=JSON.parse(localStorage.getItem(markerKey)||'null');if(validStore(saved?.data)&&Number.isSafeInteger(saved.revision)&&saved.revision>0)base.current=saved}catch{}}
  const rows:Row[]=await request(path+'&select=data,revision','GET',undefined,s.access_token);if(auth.current?.user.id!==id)return;
- if(!Array.isArray(rows))throw Error('Некорректный ответ сервера синхронизации');const remote=rows[0];if(remote&&(!remote.data||typeof remote.data!=='object'||!Number.isFinite(remote.revision)))throw Error('Некорректные данные на сервере — локальные данные сохранены');setStatus('Синхронизация: объединение данных…');const local=current.current;
+ if(!Array.isArray(rows))throw Error('Некорректный ответ сервера синхронизации');const remote=rows[0];if(remote&&(!validStore(remote.data)||!Number.isSafeInteger(remote.revision)||remote.revision<1))throw Error('Некорректные данные на сервере — локальные данные сохранены');setStatus('Синхронизация: объединение данных…');const local=current.current;if(!validStore(local))throw Error('Локальные данные повреждены — отправка остановлена');
  const marker='itgirl-cloud-base-'+id;
- if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=saved?.data&&Number.isFinite(saved.revision)?saved:null}catch{}}
+ if(!base.current){try{const saved=JSON.parse(localStorage.getItem(marker)||'null');base.current=validStore(saved?.data)&&Number.isSafeInteger(saved.revision)&&saved.revision>0?saved:null}catch{}}
  const remember=(row:Row)=>{base.current=row;try{localStorage.setItem(marker,JSON.stringify(row))}catch{}};
  const backup=(key:string,value:Store)=>{
  const serialized=JSON.stringify(value);
@@ -82,10 +91,11 @@ export function useCloud(store:Store,setStore:Dispatch<SetStateAction<Store>>){
  }
  localStorage.setItem(key,serialized);
  };
- const applyRemote=(next:Store)=>{current.current=next;setStore(previous=>{const combined=merge(local,previous,next) as Store;current.current=combined;return combined})};
+ const applyRemote=(next:Store)=>{if(!validStore(next))throw Error('Объединённые данные не прошли проверку');current.current=next;setStore(previous=>{const combined=merge(local,previous,next) as Store;current.current=combined;return combined})};
  if(base.current&&(!remote||remote.revision<base.current.revision||(remote.revision===base.current.revision&&!same(remote.data,base.current.data)))){
  blocked.current=true;setStatus('Облачная версия устарела или отсутствует — синхронизация остановлена, локальные данные не изменены');return;
  }
+ if(!remote&&localStorage.getItem('itgirl-cloud-connected-'+id)){blocked.current=true;setStatus('Облачная копия отсутствует — данные сохранены на устройстве');return;}
  if(!remote){const result:Row[]=await request('/rest/v1/planner_state','POST',{user_id:id,data:local,revision:1},s.access_token,'return=representation');if(!result?.[0]?.data||result[0].revision!==1||!same(result[0].data,local))throw Error('Сервер не подтвердил сохранение');remember(result[0])}
  else if(!base.current){if(!same(local,remote.data)){backup('itgirl-cloud-backup',local);backup('itgirl-cloud-remote-backup',remote.data);firstLogin.current=false;blocked.current=true;setConflict(remote);setStatus('Выбери данные для первого подключения');return}remember(remote)}
  else if(!same(remote.data,base.current.data)&&!same(local,base.current.data)&&!same(local,remote.data)){const merged=merge(base.current.data,local,remote.data) as Store;
