@@ -45,7 +45,7 @@ const ERROR_MESSAGES:Record<string,string>={
  openai_response_failed:'Модель не ответила. Попробуй другую модель или более короткий запрос.'
 };
 export async function aiRequest<T>(token:string,body:Record<string,unknown>):Promise<T>{
- const response=await fetch(endpoint,{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(110000)});
+ const response=await fetch(endpoint,{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body.action==='conversation'?{...body,local_date:localDate()}:body),cache:'no-store',signal:AbortSignal.timeout(110000)});
  let data;try{data=await response.json()}catch{throw Error('Сервис не вернул ответ. Попробуй позже.')}
  if(!response.ok)throw Error(ERROR_MESSAGES[data?.error]||(response.status===401?ERROR_MESSAGES.unauthorized:'Не удалось выполнить запрос. Попробуй позже.'));
  return data as T;
