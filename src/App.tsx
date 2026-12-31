@@ -758,6 +758,8 @@ body .app-shell button.add-link.ui-button-03:hover{background:var(--surface)}
 .editorial-today .editorial-summary .daily-metric{padding:var(--ui-stat-padding)}
 .editorial-today .editorial-summary .editorial-progress{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:20px;row-gap:12px;padding:16px;align-items:end}
 .editorial-today .editorial-progress>small{align-self:start;line-height:1.4}.editorial-today .daily-progress-label,.editorial-today .daily-metric-head small{font-size:14px}
+
+@media(max-width:760px){.editorial-today .editorial-progress>small,.editorial-today .daily-metric-head small,.tw-period-stats .tw-stat-heading span,.habit-planning-summary>div>small:first-child,.routine-summary .routine-stat>small,.period-planning .pp-new-summary .pp-summary-label,.period-planning .pp-new-summary .pp-muted{font-size:11px!important;line-height:1.35}.tw-period-stats .tw-stat-heading span{overflow-wrap:normal;word-break:normal}}
 .editorial-today .daily-progress-remaining{text-align:right}
 .editorial-today .editorial-progress>.daily-progress-number{line-height:1}
 .editorial-today .editorial-progress>.daily-segments{align-self:end}
