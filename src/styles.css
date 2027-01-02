@@ -625,3 +625,28 @@ body .app-shell .habit-planning-summary>div{display:flex;flex-direction:column;a
 body .app-shell .habit-planning-bars{margin-top:auto}
 body .app-shell :is(.habit-planning-bars i,.pp-progress-steps>div,.editorial-summary .daily-segments i){border-radius:4px}
 @media(max-width:760px){body .app-shell .editorial-summary .daily-metric-head small{overflow-wrap:anywhere}body .app-shell .editorial-summary .daily-metric{height:auto;min-height:92px}}
+
+/* Floating desktop navigation: keep the existing layout reservation and mobile drawer. */
+@media(min-width:761px){
+ html body .app-shell .sidebar{
+  inset:12px auto 12px 12px;
+  box-sizing:border-box;
+  border:1px solid var(--border);
+  border-radius:12px;
+  transition:width 260ms cubic-bezier(.22,.75,.25,1);
+ }
+ html body .app-shell .sidebar:not(.mini){width:calc(var(--ig-effective-sidebar) - 12px)}
+ html body .app-shell .sidebar.mini{width:60px;padding-inline:8px}
+ html:not([data-appearance="editorial"]) body .app-shell .sidebar{background:var(--card)}
+ html body .app-shell .workspace:not(.calendar-workspace){transition:margin-left 260ms cubic-bezier(.22,.75,.25,1)}
+ html body .app-shell .workspace:not(.calendar-workspace)>.topline{transition:left 260ms cubic-bezier(.22,.75,.25,1)}
+ html body .app-shell .sidebar .nav-link{white-space:nowrap;min-width:0}
+ html body .app-shell .sidebar .nav-link svg{flex-shrink:0}
+ html body .app-shell .sidebar .nav-link span{overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:1001px){
+ html body .app-shell .workspace.calendar-workspace{transition:left 260ms cubic-bezier(.22,.75,.25,1),grid-template-columns 260ms cubic-bezier(.22,.75,.25,1)}
+}
+@media(min-width:761px) and (prefers-reduced-motion:reduce){
+ html body .app-shell .sidebar,html body .app-shell .workspace,html body .app-shell .workspace>.topline{transition:none}
+}
